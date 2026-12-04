@@ -11,8 +11,8 @@ services:
       - --entrypoints.websecure.address=:443
       - --entrypoints.websecure.http.tls.certresolver=cloudflare
       # Wildcard at the entrypoint, not per-router — per-router certs leak hostnames to CT logs.
-      - --entrypoints.websecure.http.tls.domains[0].main=${DOMAIN}
-      - --entrypoints.websecure.http.tls.domains[0].sans=*.${DOMAIN}
+      - --entrypoints.websecure.http.tls.domains[0].main=hectortoral.com
+      - --entrypoints.websecure.http.tls.domains[0].sans=*.hectortoral.com
       - --certificatesresolvers.cloudflare.acme.dnschallenge=true
       - --certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare
       # Propagation check needs a resolver that isn't the LAN's own (AdGuard), or it never sees the fresh TXT record.
@@ -35,7 +35,8 @@ services:
     tmpfs:
       - /tmp
     healthcheck:
-      test: ["CMD", "traefik", "healthcheck"]
+      # `traefik healthcheck` is a separate process, it doesn't see the main command's --ping flag.
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
       interval: 30s
       timeout: 5s
       retries: 3

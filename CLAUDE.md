@@ -91,16 +91,17 @@ Gotchas:
 ## Ingress (Traefik)
 
 `traefik/` fronts every routed hostname (`lab53`, alongside AdGuard/cloudflared).
-`traefik/dynamic/*.yml` uses Traefik's own Go-template `{{ env "VAR" }}` for anything that
-shouldn't be a committed literal (domain, LAN CIDR, backend IPs) — Komodo's `[[VAR]]` only
-templates the `environment` block, not arbitrary files. Unverified until a real deploy; check
-the container log for the rendered value.
+Domain, LAN CIDR and backend `ip:port` are committed literals in `traefik/dynamic/*.yml` and
+`traefik/docker-compose.yml`, not variables — none of it is secret (the domain is already in
+every `<name>.toml`, the LAN IPs in this file), and templating them only meant re-entering them
+in Komodo for every new route. Only the Cloudflare token and ACME email stay secrets. A moved
+service means editing its backend in `routes.yml`.
 
 Real control for "LAN-only" is having no cloudflared Public Hostname / no AdGuard DNS Rewrite
 for that hostname — both must point at `lab53`, never a backend origin directly. `lan-only`
 (IP allowlist) is defense in depth on top, not the thing actually enforcing it.
 
-One wildcard cert (`*.$DOMAIN`) at the entrypoint, reused by every router — per-router default
+One wildcard cert (`*.hectortoral.com`) at the entrypoint, reused by every router — per-router default
 certs would leak LAN-only hostnames to public CT logs (crt.sh).
 
 ## Renovate → Komodo flow

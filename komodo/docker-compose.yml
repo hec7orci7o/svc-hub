@@ -1,7 +1,8 @@
 services:
   mongo:
-    # ponytail: pinned to 4.4, Mongo 5+ needs ARMv8.2-A which Pi 4 lacks. Upgrade path: Pi 5 or non-Pi host.
-    image: mongo:4.4.30
+    # ponytail: pinned to 4.4.18, the last arm64 build that runs on a Pi 4 (4.4.19+/5+ need ARMv8.2-A,
+    # crash with SIGILL/exit 132 — confirmed with 4.4.30). Renovate fully disabled for it. Upgrade path: Pi 5 or non-Pi host.
+    image: mongo:4.4.18
     labels:
       komodo.skip:
     command: --quiet --wiredTigerCacheSizeGB 0.25

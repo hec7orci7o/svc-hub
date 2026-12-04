@@ -45,7 +45,6 @@
       "matchManagers": ["docker-compose"],
       "matchFileNames": ["komodo/docker-compose.yml"],
       "matchPackageNames": ["mongo"],
-      "matchUpdateTypes": ["major"],
       "enabled": false
     }
   ]

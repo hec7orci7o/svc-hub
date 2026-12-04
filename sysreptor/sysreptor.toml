@@ -21,7 +21,7 @@ SECRET_KEY=[[SYSREPTOR_SECRET_KEY]]
 DEBUG=off
 
 # Behind Traefik (TLS terminated at the entrypoint, plain HTTP to this container).
-ALLOWED_HOSTS=sysreptor.[[TRAEFIK_DOMAIN]]
+ALLOWED_HOSTS=sysreptor.hectortoral.com
 USE_X_FORWARDED_HOST=on
 USE_X_FORWARDED_PORT=on
 SECURE_SSL_REDIRECT=on

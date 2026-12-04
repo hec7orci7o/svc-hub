@@ -13,7 +13,7 @@ http:
     lan-only:
       ipAllowList:
         sourceRange:
-          - '{{ env "LAN_CIDR" }}'
+          - '192.168.1.0/24'
 
 tls:
   options:
