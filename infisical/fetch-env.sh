@@ -13,9 +13,13 @@ tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 # HTTPS through Traefik (real wildcard cert) so the client secret and values never cross the LAN
 # in clear; --add-host pins hermes so it doesn't depend on LAN DNS. Needs Traefik up to deploy.
+# Stacks on hermes itself pass `local` as $2: plain HTTP to its own IP never leaves the host,
+# and Traefik can redeploy itself while down.
+api=https://infisical.hectortoral.com/api
+[ "${2:-}" = local ] && api=http://192.168.1.53:8081/api
 docker run --rm --entrypoint sh --add-host infisical.hectortoral.com:192.168.1.53 \
   -e INFISICAL_UNIVERSAL_AUTH_CLIENT_ID -e INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET \
-  -e INFISICAL_API_URL=https://infisical.hectortoral.com/api \
+  -e INFISICAL_API_URL="$api" \
   infisical/cli:0.45.16 -c '
     t=$(infisical login --method=universal-auth --silent --plain) &&
     infisical export --token "$t" --projectId cd44f080-a533-4e57-b2bb-419e0b761a34 \

@@ -12,12 +12,13 @@ file_paths = ["docker-compose.yml"]
 registry_provider = "docker.io"
 registry_account = "hec7or"
 
+# Masks env values in the `docker compose config` output Komodo logs (see infisical/compose-config.sh).
+compose_cmd_wrapper = "sh ../infisical/compose-config.sh [[COMPOSE_COMMAND]]"
+compose_cmd_wrapper_include = ["config"]
+
 environment = """
 POSTGRES_USER=reportcreator
 POSTGRES_DB=reportcreator
-POSTGRES_PASSWORD=[[SYSREPTOR_POSTGRES_PASSWORD]]
-REDIS_PASSWORD=[[SYSREPTOR_REDIS_PASSWORD]]
-SECRET_KEY=[[SYSREPTOR_SECRET_KEY]]
 DEBUG=off
 
 # Behind Traefik (TLS terminated at the entrypoint, plain HTTP to this container).
@@ -26,3 +27,7 @@ USE_X_FORWARDED_HOST=on
 USE_X_FORWARDED_PORT=on
 SECURE_SSL_REDIRECT=on
 """
+
+# Secrets (SYSREPTOR_POSTGRES_PASSWORD, SYSREPTOR_REDIS_PASSWORD, SYSREPTOR_SECRET_KEY) come from Infisical svc-hub/prod /sysreptor.
+[stack.config.pre_deploy]
+command = "INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/fetch-env.sh /sysreptor"
