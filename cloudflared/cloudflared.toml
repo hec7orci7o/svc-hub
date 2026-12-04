@@ -1,6 +1,6 @@
 [[stack]]
 name = "cloudflared"
-description = "Cloudflare Tunnel (official cloudflare/cloudflared image) — the hub's only public ingress"
+description = "Cloudflare Tunnel (official cloudflare/cloudflared image) — private route to ares for WARP users, no public hostnames"
 tags = ["cloudflared"]
 
 [stack.config]

@@ -33,6 +33,14 @@ MOTD=A Minecraft Server
 
 ENABLE_RCON=true
 
+# Only these accounts may join (UUID-based, survives name changes). Players reach the server
+# over Cloudflare WARP (private route 10.0.10.54, Gateway allows only 25565/tcp + 24454/udp).
+ONLINE_MODE=TRUE
+ENABLE_WHITELIST=TRUE
+ENFORCE_WHITELIST=TRUE
+WHITELIST=Hec7or_5,scraitngel
+OPS=Hec7or_5
+
 # RCON_CMDS_STARTUP is set in docker-compose.yml instead: it needs a real multi-line
 # value, and this environment block's parser only supports single-line values.
 """

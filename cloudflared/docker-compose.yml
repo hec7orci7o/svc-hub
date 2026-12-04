@@ -1,7 +1,5 @@
-# NOT DEPLOYED YET, ON PURPOSE: a manual tunnel predates this hub and is still running.
-# /deploy webhook stays unregistered until TUNNEL_TOKEN is migrated and the manual one retired.
-#
-# Every Public Hostname must target Traefik (lab53:443), never a backend origin directly.
+# Private-only tunnel: no public hostnames. WARP users reach 10.0.10.54 (Minecraft) through it;
+# access is restricted by Cloudflare Gateway network rules.
 
 services:
   cloudflared:

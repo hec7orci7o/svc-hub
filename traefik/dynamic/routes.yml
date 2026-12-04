@@ -1,4 +1,4 @@
-# All LAN-only except n8n (real control is no Public Hostname in cloudflared, not lan-only —
+# All LAN-only: the tunnel has no Public Hostnames (real control, not lan-only —
 # see CLAUDE.md). cups skipped: would hit the Host-header bug already fixed once this session.
 #
 # certResolver+domains repeated per router: entrypoint-level default alone never triggered
