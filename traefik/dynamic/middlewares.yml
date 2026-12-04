@@ -10,11 +10,18 @@ http:
         referrerPolicy: strict-origin-when-cross-origin
 
     # Defense in depth, not the real control (see routes.yml).
+    # lan-only + lab VLAN: Stacks' pre_deploy on lab Pis pulls secrets from Infisical through here.
+    # Only on the infisical router; every other LAN-only service stays closed to the lab.
+    infisical-clients:
+      ipAllowList:
+        sourceRange:
+          - '192.168.1.0/24'
+          - '10.0.10.0/24'
+
     lan-only:
       ipAllowList:
         sourceRange:
           - '192.168.1.0/24'
-          - '10.0.10.0/24'   # lab VLAN: Stacks' pre_deploy pulls secrets from Infisical through here
 
 tls:
   options:

@@ -164,7 +164,7 @@ http:
       rule: 'Host(`infisical.hectortoral.com`)'
       entryPoints: [websecure]
       service: infisical
-      middlewares: [security-headers, lan-only]
+      middlewares: [security-headers, infisical-clients]
       tls:
         certResolver: cloudflare
         domains:
