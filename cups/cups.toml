@@ -4,7 +4,7 @@ description = "CUPS/AirPrint bridge (drpsychick/airprint-bridge image)"
 tags = ["cups"]
 
 [stack.config]
-server = "lab56"
+server = "lab53"
 linked_repo = "hec7orci7o/svc-hub"
 run_directory = "cups"
 file_paths = ["docker-compose.yml"]
@@ -42,4 +42,4 @@ CUPS_LPADMIN_PRINTER1_ACCEPT=cupsaccept Brother_DCP-1610W_series
 
 # Secrets (CUPS_ADMIN_USER, CUPS_ADMIN_PASSWORD) come from Infisical svc-hub/prod /cups.
 [stack.config.pre_deploy]
-command = "INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/fetch-env.sh /cups"
+command = "INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/fetch-env.sh /cups local"
