@@ -46,19 +46,6 @@ http:
               - '*.hectortoral.com'
         options: modern@file
 
-    odoo:
-      # No route for the 8072 longpolling port (live chat etc.) yet.
-      rule: 'Host(`odoo.hectortoral.com`)'
-      entryPoints: [websecure]
-      service: odoo
-      middlewares: [security-headers, lan-only]
-      tls:
-        certResolver: cloudflare
-        domains:
-          - main: 'hectortoral.com'
-            sans:
-              - '*.hectortoral.com'
-        options: modern@file
 
     trek:
       rule: 'Host(`trek.hectortoral.com`)'
@@ -73,19 +60,6 @@ http:
               - '*.hectortoral.com'
         options: modern@file
 
-    scanopy:
-      # scanopy.toml's SCANOPY_PUBLIC_URL still points at the old address — not updated here.
-      rule: 'Host(`scanopy.hectortoral.com`)'
-      entryPoints: [websecure]
-      service: scanopy
-      middlewares: [security-headers, lan-only]
-      tls:
-        certResolver: cloudflare
-        domains:
-          - main: 'hectortoral.com'
-            sans:
-              - '*.hectortoral.com'
-        options: modern@file
 
     adguard:
       rule: 'Host(`adguard.hectortoral.com`)'
@@ -203,20 +177,12 @@ http:
         servers:
           - url: 'http://10.0.10.58:8080'
 
-    odoo:
-      loadBalancer:
-        servers:
-          - url: 'http://10.0.10.55:8069'
 
     trek:
       loadBalancer:
         servers:
           - url: 'http://192.168.1.56:3000'
 
-    scanopy:
-      loadBalancer:
-        servers:
-          - url: 'http://192.168.1.53:60072'
 
     adguard:
       loadBalancer:
