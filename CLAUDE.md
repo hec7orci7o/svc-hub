@@ -56,14 +56,27 @@ the entrypoint needs root-level capabilities at startup (common in DB images tha
 design. A comment is only worth adding when the specific capability needed isn't the obvious
 DB-image case — e.g. a one-off `NET_BIND_SERVICE` for binding a privileged port.
 
-## Secrets via Komodo Variables
+## Secrets via Infisical
 
-Default pattern for any secret a service needs: an `environment` block in that service's
-`<name>/<name>.toml`, referencing secrets as `[[VARIABLE_NAME]]` instead of literal
-values. Komodo resolves those against Settings > Variables (mark sensitive ones "secret") and
-writes the result to `.env` on the host right before `docker compose up -d` — no hand-copied
-`.env` needed. Variable names are prefixed per-service (they're global in Komodo, not scoped
-per-stack) to avoid collisions.
+Secrets live in Infisical (`https://infisical.hectortoral.com`, on `lab53`): one project
+`svc-hub`, environment `prod`, one folder per service (`/n8n`, `/odoo`...), read by a single
+machine identity `svc-hub` (Universal Auth). Its credentials are the only secrets in Komodo
+Variables (`INFISICAL_CLIENT_ID`/`INFISICAL_CLIENT_SECRET`, marked secret), plus the
+`infisical` stack's own 4, which can't come from Infisical itself.
+
+Every Stack that needs secrets adds to its `<name>/<name>.toml` (copy from `cups/cups.toml`):
+- `[stack.config.pre_deploy]` running `infisical/fetch-env.sh /<folder>` (append ` local` for
+  stacks on `lab53`, which skips Traefik). It appends that folder to the `.env` Komodo just
+  wrote; any failure aborts the deploy.
+- `compose_cmd_wrapper = "sh ../infisical/compose-config.sh [[COMPOSE_COMMAND]]"` with
+  `compose_cmd_wrapper_include = ["config"]`. **Mandatory:** Komodo logs and stores
+  `docker compose config` output and only redacts its own Variables, so without it every
+  Infisical value lands in clear in the deploy log.
+The `environment` block keeps only non-secret values. Infisical values are written
+single-quoted, so `$` in bcrypt hashes survives Compose interpolation.
+
+Changing a secret in Infisical or a `.toml` doesn't redeploy anything: the GitHub webhook only
+redeploys when `docker-compose.yml` changes. Deploy the Stack by hand in Komodo afterwards.
 
 Gotchas:
 - `env_file_path` (the written `.env`) is relative to `run_directory`, but a plain
@@ -73,17 +86,12 @@ Gotchas:
 - Config-driven Stack changes (`run_directory`/`file_paths`/`environment`) need the
   `ResourceSync` to run (Execute Sync, or its own `/sync` webhook) — `/deploy` alone reuses
   whatever Stack config Komodo already had saved and silently ignores newer toml content.
-- A missing/unresolved `[[VAR]]` passes through as literal placeholder text; whether that's
-  caught depends on the app (some crash-loop with a clear error, others fail silently) —
-  verify Variables exist in Komodo before the first deploy of a new Stack.
-- A secret containing a literal `$` (bcrypt hashes: `$2b$12$...`) gets mangled: `env_file:`
-  values go through the same `$`-interpolation as the rest of a compose file, and an
-  unresolved `$VAR` reference gets dropped. Wrap the line in single quotes in the
-  `environment` block (`SOME_HASH='[[SOME_HASH]]'`) — the Komodo Variable itself stays raw.
+- Create the service's Infisical folder and secrets before its first deploy: an empty or
+  missing folder makes `fetch-env.sh` fail and the deploy abort.
 - This pattern only covers env vars. A secret that only has a config-file form can't go
-  through Komodo Variables. `config_files` (a separate Stack field) can track an existing
+  through this flow. `config_files` (a separate Stack field) can track an existing
   file and make it editable in the Komodo UI, but — unlike `environment` — doesn't
-  write/template it from a Variable, and registering one that doesn't already exist on the
+  write/template it, and registering one that doesn't already exist on the
   host **blocks the deploy entirely** (fails Validate Files). If nothing can populate the
   file automatically, prefer skipping it and living with the app's own defaults over adding
   a step that breaks automatic deploy.
@@ -163,8 +171,8 @@ One-time bootstrap:
 Per service, before its first deploy:
 - Create any bind-mount directories it needs (see the `mkdir` line in its
   `docker-compose.yml` header comment, if any).
-- Create the Komodo Variables its `<name>/<name>.toml` interpolates (see "Secrets via
-  Komodo Variables" above) — check that file's `environment` block for the exact names.
+- Create its folder and secrets in Infisical `svc-hub`/prod (see "Secrets via Infisical"
+  above) — the folder name is the one its `pre_deploy` passes to `fetch-env.sh`.
 - Configure the GitHub webhook toward that Stack's `/deploy` in Komodo.
 - Any further first-boot step (setting a master password, importing data, host-level prep) is
   documented in that service's own `docker-compose.yml`/`.env.example` — check there, it's
