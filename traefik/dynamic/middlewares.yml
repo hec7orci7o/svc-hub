@@ -14,6 +14,7 @@ http:
       ipAllowList:
         sourceRange:
           - '192.168.1.0/24'
+          - '10.0.10.0/24'   # lab VLAN: Stacks' pre_deploy pulls secrets from Infisical through here
 
 tls:
   options:
