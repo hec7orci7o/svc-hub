@@ -25,6 +25,6 @@ docker run --rm --entrypoint sh --add-host infisical.hectortoral.com:192.168.1.5
     infisical export --token "$t" --projectId cd44f080-a533-4e57-b2bb-419e0b761a34 \
       --env prod --path "$1" --format dotenv --silent' sh "$1" > "$tmp"
 [ -s "$tmp" ] || { echo "no secrets returned for $1" >&2; exit 1; }
-printf '\n' >> .env
+printf '\n# infisical-secrets (compose-config.sh masks every value below)\n' >> .env
 cat "$tmp" >> .env
 echo "added $(grep -c = "$tmp") secrets from Infisical $1"
