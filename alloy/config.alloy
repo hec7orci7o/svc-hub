@@ -43,6 +43,7 @@ local.file_match "files" {
   path_targets = [
     { "__path__" = "/var/log/audit/audit.log", "job" = "audit" },
     { "__path__" = "/var/log/traefik/access.log", "job" = "traefik" },
+    { "__path__" = "/var/log/dpkg.log", "job" = "dpkg" },
   ]
 }
 

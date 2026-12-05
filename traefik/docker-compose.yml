@@ -78,11 +78,11 @@ services:
       - crowdsec_config:/etc/crowdsec
     security_opt:
       - no-new-privileges:true
+    # journald so Alloy ships WAF alerts to Loki (ident=crowdsec) for the SIEM dashboard.
     logging:
-      driver: json-file
+      driver: journald
       options:
-        max-size: 10m
-        max-file: "3"
+        tag: crowdsec
 
 volumes:
   traefik_certs:
