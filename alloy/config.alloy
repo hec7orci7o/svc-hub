@@ -48,5 +48,17 @@ local.file_match "files" {
 
 loki.source.file "files" {
   targets    = local.file_match.files.targets
+  forward_to = [loki.process.files.receiver]
+}
+
+// Query strings can carry tokens: drop everything after "?" in Traefik's RequestPath before shipping.
+loki.process "files" {
+  stage.match {
+    selector = "{job=\"traefik\"}"
+    stage.replace {
+      expression = "\"RequestPath\":\"[^\"?]*(\\?[^\"]*)\""
+      replace    = ""
+    }
+  }
   forward_to = [loki.write.default.receiver]
 }
