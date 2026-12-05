@@ -1,20 +1,36 @@
 title: Homelab
+language: es
 theme: dark
 color: slate
-headerStyle: clean
+cardBlur: md
+headerStyle: boxed
 statusStyle: dot
+useEqualHeights: true
 hideVersion: true
 disableUpdateCheck: true
+target: _self
 layout:
-  Infra:
+  Seguridad 24 h:
+    icon: mdi-shield-lock
+    style: row
+    columns: 1
+  Observabilidad y seguridad:
+    icon: mdi-radar
     style: row
     columns: 4
-  Apps:
+  Infraestructura:
+    icon: mdi-server-network
     style: row
     columns: 4
-  Security:
+  Automatización y casa:
+    icon: mdi-robot
     style: row
-    columns: 4
-  Games:
+    columns: 3
+  Personal:
+    icon: mdi-account-heart
     style: row
-    columns: 4
+    columns: 3
+  Servidores:
+    icon: mdi-raspberry-pi
+    style: row
+    columns: 6
