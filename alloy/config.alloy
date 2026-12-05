@@ -1,0 +1,52 @@
+// Ships this board's systemd journal, auditd log and (hermes only) Traefik's JSON access log to Loki.
+// Labels stay low-cardinality (host, job, unit, ident, level): users/IPs are parsed at query time.
+
+loki.write "default" {
+  endpoint {
+    url = sys.env("LOKI_URL")
+  }
+  external_labels = { host = sys.env("HOST") }
+}
+
+loki.relabel "journal" {
+  forward_to = []
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+  rule {
+    // one unit per SSH session would explode cardinality
+    source_labels = ["__journal__systemd_unit"]
+    regex         = "session-[0-9]+\\.scope"
+    target_label  = "unit"
+    replacement   = "session.scope"
+  }
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    target_label  = "ident"
+  }
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+}
+
+loki.source.journal "journal" {
+  path          = "/var/log/journal"
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  labels        = { job = "journal" }
+  forward_to    = [loki.write.default.receiver]
+}
+
+local.file_match "files" {
+  path_targets = [
+    { "__path__" = "/var/log/audit/audit.log", "job" = "audit" },
+    { "__path__" = "/var/log/traefik/access.log", "job" = "traefik" },
+  ]
+}
+
+loki.source.file "files" {
+  targets    = local.file_match.files.targets
+  forward_to = [loki.write.default.receiver]
+}

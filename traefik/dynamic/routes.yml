@@ -139,6 +139,33 @@ http:
               - '*.hectortoral.com'
         options: modern@file
 
+    grafana:
+      rule: 'Host(`grafana.hectortoral.com`)'
+      entryPoints: [websecure]
+      service: grafana
+      middlewares: [security-headers, lan-only]
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: 'hectortoral.com'
+            sans:
+              - '*.hectortoral.com'
+        options: modern@file
+
+    # Log push from the lab boards' Alloy only (they have no other path to atlas). No UI, no query API.
+    loki-push:
+      rule: 'Host(`loki.hectortoral.com`) && Path(`/loki/api/v1/push`)'
+      entryPoints: [websecure]
+      service: loki
+      middlewares: [lab-only]
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: 'hectortoral.com'
+            sans:
+              - '*.hectortoral.com'
+        options: modern@file
+
   services:
     # IP:port, not <board>.local — this container has no mDNS resolver.
     n8n:
@@ -185,3 +212,13 @@ http:
       loadBalancer:
         servers:
           - url: 'http://10.0.10.56:8080'
+
+    grafana:
+      loadBalancer:
+        servers:
+          - url: 'http://10.0.10.58:3000'
+
+    loki:
+      loadBalancer:
+        servers:
+          - url: 'http://10.0.10.58:3100'

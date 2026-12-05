@@ -24,6 +24,10 @@ services:
       - --ping=true
       - --log.level=INFO
       - --accesslog=true
+      # JSON file read by Alloy (alloy/config.alloy) for the Grafana Traefik dashboard; rotated by
+      # /etc/logrotate.d/traefik-access on hermes (copytruncate).
+      - --accesslog.format=json
+      - --accesslog.filepath=/var/log/traefik/access.log
     env_file: ./.env
     ports:
       - "80:80"
@@ -31,6 +35,7 @@ services:
     volumes:
       - ./dynamic:/etc/traefik/dynamic:ro
       - traefik_certs:/letsencrypt
+      - /var/log/traefik:/var/log/traefik
     read_only: true
     tmpfs:
       - /tmp

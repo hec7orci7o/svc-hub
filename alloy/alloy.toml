@@ -1,0 +1,104 @@
+# Grafana Alloy on every board, same compose/config; only HOST and the Loki URL differ.
+# hermes pushes straight to atlas (leaves as 10.0.10.1, which atlas allows); the lab boards go through Traefik.
+
+[[stack]]
+name = "alloy-hermes"
+description = "Grafana Alloy log agent (official grafana/alloy image) on hermes"
+tags = ["observability"]
+
+[stack.config]
+server = "lab53"
+linked_repo = "hec7orci7o/svc-hub"
+run_directory = "alloy"
+file_paths = ["docker-compose.yml"]
+registry_provider = "docker.io"
+registry_account = "hec7or"
+environment = """
+HOST=hermes
+LOKI_URL=http://10.0.10.58:3100/loki/api/v1/push
+"""
+
+[[stack]]
+name = "alloy-ares"
+description = "Grafana Alloy log agent (official grafana/alloy image) on ares"
+tags = ["observability"]
+
+[stack.config]
+server = "lab54"
+linked_repo = "hec7orci7o/svc-hub"
+run_directory = "alloy"
+file_paths = ["docker-compose.yml"]
+registry_provider = "docker.io"
+registry_account = "hec7or"
+environment = """
+HOST=ares
+LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+"""
+
+[[stack]]
+name = "alloy-apollo"
+description = "Grafana Alloy log agent (official grafana/alloy image) on apollo"
+tags = ["observability"]
+
+[stack.config]
+server = "lab55"
+linked_repo = "hec7orci7o/svc-hub"
+run_directory = "alloy"
+file_paths = ["docker-compose.yml"]
+registry_provider = "docker.io"
+registry_account = "hec7or"
+environment = """
+HOST=apollo
+LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+"""
+
+[[stack]]
+name = "alloy-zeus"
+description = "Grafana Alloy log agent (official grafana/alloy image) on zeus"
+tags = ["observability"]
+
+[stack.config]
+server = "lab56"
+linked_repo = "hec7orci7o/svc-hub"
+run_directory = "alloy"
+file_paths = ["docker-compose.yml"]
+registry_provider = "docker.io"
+registry_account = "hec7or"
+environment = """
+HOST=zeus
+LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+"""
+
+[[stack]]
+name = "alloy-cronos"
+description = "Grafana Alloy log agent (official grafana/alloy image) on cronos"
+tags = ["observability"]
+
+[stack.config]
+server = "lab57"
+linked_repo = "hec7orci7o/svc-hub"
+run_directory = "alloy"
+file_paths = ["docker-compose.yml"]
+registry_provider = "docker.io"
+registry_account = "hec7or"
+environment = """
+HOST=cronos
+LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+"""
+
+[[stack]]
+name = "alloy-atlas"
+description = "Grafana Alloy log agent (official grafana/alloy image) on atlas"
+tags = ["observability"]
+
+[stack.config]
+server = "lab58"
+linked_repo = "hec7orci7o/svc-hub"
+run_directory = "alloy"
+file_paths = ["docker-compose.yml"]
+registry_provider = "docker.io"
+registry_account = "hec7or"
+environment = """
+HOST=atlas
+LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+"""

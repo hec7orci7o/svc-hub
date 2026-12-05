@@ -18,6 +18,11 @@ http:
           - '192.168.1.0/24'
           - '10.0.10.0/24'
 
+    lab-only:
+      ipAllowList:
+        sourceRange:
+          - '10.0.10.0/24'
+
     lan-only:
       ipAllowList:
         sourceRange:
