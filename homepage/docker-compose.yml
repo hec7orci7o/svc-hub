@@ -11,6 +11,7 @@ services:
       # Whole directory, not single files: git replaces files on pull and a file bind mount would
       # keep serving the old inode. Read-only, so every file Homepage expects is in the repo.
       - ./config:/app/config:ro
+      - ./icons:/app/public/icons:ro
     networks:
       - traefik
     security_opt:

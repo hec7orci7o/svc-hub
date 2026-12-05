@@ -5,3 +5,6 @@ body, #page_wrapper { background: #0f1218 !important; }
   transition: border-color 150ms ease-out;
 }
 .service-card:hover { border-color: rgb(148 163 184 / 0.35); }
+/* Last 24 hours: the count is the content, the card name already says what it counts. */
+#layout-groups > .services-group:first-child .service-block-label { display: none; }
+#layout-groups > .services-group:first-child .service-block-value { font-size: 1.75rem; line-height: 2.25rem; font-weight: 500; }

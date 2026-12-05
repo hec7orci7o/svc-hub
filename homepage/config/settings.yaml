@@ -4,7 +4,7 @@ theme: dark
 color: slate
 headerStyle: boxed
 statusStyle: dot
-useEqualHeights: true
+useEqualHeights: false
 hideVersion: true
 disableUpdateCheck: true
 target: _self
