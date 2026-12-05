@@ -1,5 +1,6 @@
 # siteMonitor hits each backend directly from hermes (not through Traefik, whose LAN-only
-# allow-list would reject the container's source address). SysReptor lists 10.0.10.58 in ALLOWED_HOSTS for this.
+# allow-list would reject the container's source address).
+# SysReptor has none: it forces HTTPS itself (SECURE_SSL_REDIRECT), so a plain-HTTP check can't pass.
 - Infra:
     - Komodo:
         icon: komodo.png
@@ -52,7 +53,6 @@
         icon: sysreptor.png
         href: https://sysreptor.hectortoral.com
         description: Pentest reports
-        siteMonitor: http://10.0.10.58:8000
     - BloodHound:
         icon: mdi-dog-side
         href: https://bloodhound.hectortoral.com

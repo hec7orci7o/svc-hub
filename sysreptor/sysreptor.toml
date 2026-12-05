@@ -22,7 +22,7 @@ POSTGRES_DB=reportcreator
 DEBUG=off
 
 # Behind Traefik (TLS terminated at the entrypoint, plain HTTP to this container).
-ALLOWED_HOSTS=sysreptor.hectortoral.com,10.0.10.58
+ALLOWED_HOSTS=sysreptor.hectortoral.com
 USE_X_FORWARDED_HOST=on
 USE_X_FORWARDED_PORT=on
 SECURE_SSL_REDIRECT=on
