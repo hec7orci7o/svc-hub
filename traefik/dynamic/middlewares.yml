@@ -18,6 +18,21 @@ http:
           - '192.168.1.0/24'
           - '10.0.10.0/24'
 
+    # WAF (CrowdSec AppSec + OWASP CRS, see traefik/crowdsec). Only on simple web apps: CRS trips on
+    # JSON/websocket-heavy UIs (n8n, HA, Komodo, Nod), and never on infisical (lab deploys depend on it).
+    waf:
+      plugin:
+        bouncer:
+          enabled: true
+          crowdsecMode: appsec
+          crowdsecAppsecEnabled: true
+          crowdsecAppsecHost: crowdsec:7422
+          crowdsecAppsecFailureBlock: true
+          crowdsecAppsecUnreachableBlock: true
+          crowdsecAppsecBodyLimit: 10485760
+          crowdsecLapiHost: crowdsec:8080
+          crowdsecLapiKeyFile: /run/secrets/crowdsec_bouncer_key
+
     lab-only:
       ipAllowList:
         sourceRange:

@@ -28,6 +28,9 @@ services:
       # /etc/logrotate.d/traefik-access on hermes (copytruncate).
       - --accesslog.format=json
       - --accesslog.filepath=/var/log/traefik/access.log
+      # WAF: CrowdSec bouncer plugin, AppSec only (middleware "waf" in dynamic/middlewares.yml).
+      - --experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      - --experimental.plugins.bouncer.version=v1.8.2
     env_file: ./.env
     ports:
       - "80:80"
@@ -36,6 +39,7 @@ services:
       - ./dynamic:/etc/traefik/dynamic:ro
       - traefik_certs:/letsencrypt
       - /var/log/traefik:/var/log/traefik
+      - traefik_plugins:/plugins-storage
     read_only: true
     tmpfs:
       - /tmp
@@ -58,5 +62,34 @@ services:
         max-size: 10m
         max-file: "3"
 
+  # WAF engine: OWASP CRS (in-band, blocking) + CrowdSec virtual patching/generic rules, queried by
+  # the bouncer plugin over the stack network on :7422. No log acquisition or IP bans (the bouncer
+  # runs in appsec mode) and no online API: nothing here is public today.
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.2
+    restart: unless-stopped
+    environment:
+      COLLECTIONS: crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules crowdsecurity/appsec-crs-inband
+      DISABLE_ONLINE_API: "true"
+      BOUNCER_KEY_traefik: ${CROWDSEC_BOUNCER_KEY:?from Infisical /traefik}
+    volumes:
+      - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - crowdsec_data:/var/lib/crowdsec/data
+      - crowdsec_config:/etc/crowdsec
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+secrets:
+  crowdsec_bouncer_key:
+    environment: CROWDSEC_BOUNCER_KEY
+
 volumes:
   traefik_certs:
+  traefik_plugins:
+  crowdsec_data:
+  crowdsec_config:

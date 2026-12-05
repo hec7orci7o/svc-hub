@@ -1,0 +1,9 @@
+# AppSec component only: OWASP CRS blocks in-band, plus CrowdSec's virtual patches and generic rules.
+source: appsec
+listen_addr: 0.0.0.0:7422
+appsec_configs:
+  - crowdsecurity/appsec-default
+  - crowdsecurity/crs-inband
+name: traefik-waf
+labels:
+  type: appsec

@@ -50,7 +50,7 @@ http:
       rule: 'Host(`trek.hectortoral.com`)'
       entryPoints: [websecure]
       service: trek
-      middlewares: [security-headers, lan-only]
+      middlewares: [security-headers, lan-only, waf]
       tls:
         certResolver: cloudflare
         domains:
@@ -130,7 +130,7 @@ http:
       rule: 'Host(`opengym.hectortoral.com`)'
       entryPoints: [websecure]
       service: opengym
-      middlewares: [security-headers, lan-only]
+      middlewares: [security-headers, lan-only, waf]
       tls:
         certResolver: cloudflare
         domains:
