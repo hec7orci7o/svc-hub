@@ -1,0 +1,16 @@
+# Run from Semaphore on hermes (see semaphore/docker-compose.yml for how access is restricted).
+all:
+  vars:
+    ansible_user: ansible
+    ansible_python_interpreter: /usr/bin/python3
+  children:
+    lab:
+      hosts:
+        ares: { ansible_host: 10.0.10.54 }
+        apollo: { ansible_host: 10.0.10.55 }
+        zeus: { ansible_host: 10.0.10.56 }
+        cronos: { ansible_host: 10.0.10.57 }
+        atlas: { ansible_host: 10.0.10.58 }
+    router:
+      hosts:
+        hermes: { ansible_host: 172.21.0.1 }   # traefik_default gateway = hermes itself

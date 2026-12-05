@@ -1,0 +1,13 @@
+- name: Reach every board and check sudo
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Connect
+      ansible.builtin.ping:
+
+    - name: Become root
+      ansible.builtin.command: id -u
+      become: true
+      register: uid
+      changed_when: false
+      failed_when: uid.stdout != "0"

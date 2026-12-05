@@ -1,0 +1,52 @@
+# Package updates. Lab boards one at a time: upgrade, reboot only if required, wait for containers.
+# hermes last and its reboot is scheduled, not awaited: Semaphore itself runs on hermes.
+- name: Update lab boards
+  hosts: lab
+  become: true
+  serial: 1
+  tasks:
+    - name: Upgrade packages
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        autoremove: true
+
+    - name: Check if a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: Reboot
+      ansible.builtin.reboot:
+        reboot_timeout: 900
+      when: reboot_required.stat.exists
+
+    - name: Wait for containers to be healthy
+      ansible.builtin.shell: >-
+        docker ps -aq --filter health=starting;
+        docker ps -aq --filter health=unhealthy;
+        docker ps -aq --filter status=restarting
+      register: pending
+      until: pending.stdout == ""
+      retries: 30
+      delay: 10
+      changed_when: false
+
+- name: Update hermes
+  hosts: hermes
+  become: true
+  tasks:
+    - name: Upgrade packages
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        autoremove: true
+
+    - name: Check if a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: Schedule reboot in 1 minute
+      ansible.builtin.command: shutdown -r +1 "Ansible package update"
+      when: reboot_required.stat.exists

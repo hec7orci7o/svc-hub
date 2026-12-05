@@ -194,6 +194,19 @@ http:
               - '*.hectortoral.com'
         options: modern@file
 
+    semaphore:
+      rule: 'Host(`semaphore.hectortoral.com`)'
+      entryPoints: [websecure]
+      service: semaphore
+      middlewares: [security-headers, lan-only]
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: 'hectortoral.com'
+            sans:
+              - '*.hectortoral.com'
+        options: modern@file
+
   services:
     # IP:port, not <board>.local — this container has no mDNS resolver.
     n8n:
@@ -261,3 +274,9 @@ http:
       loadBalancer:
         servers:
           - url: 'http://10.0.10.56:4310'
+
+    # No published port: reached over the shared traefik_default network.
+    semaphore:
+      loadBalancer:
+        servers:
+          - url: 'http://semaphore:3000'

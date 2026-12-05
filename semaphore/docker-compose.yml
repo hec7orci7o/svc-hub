@@ -1,0 +1,38 @@
+# Semaphore UI (Ansible runner) on hermes. No published port: Traefik reaches it on traefik_default
+# (route "semaphore", LAN-only). It connects as user "ansible" (created on every board, key-only):
+# lab boards accept it only from 10.0.10.1 (this container leaves masqueraded as hermes), hermes only
+# from 172.21.0.0/16 (traefik_default; UFW rule + AllowUsers + authorized_keys from=).
+# The private key and known_hosts live in /root/ansible on hermes (backup: Infisical /ansible-key).
+services:
+  semaphore:
+    image: semaphoreui/semaphore:v2.20.24
+    restart: unless-stopped
+    env_file: ./.env
+    environment:
+      SEMAPHORE_DB_DIALECT: sqlite
+      SEMAPHORE_ADMIN: admin
+      SEMAPHORE_ADMIN_NAME: Admin
+      SEMAPHORE_ADMIN_EMAIL: admin@localhost
+      SEMAPHORE_ADMIN_PASSWORD: ${SEMAPHORE_ADMIN_PASSWORD:?from Infisical /semaphore}
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${SEMAPHORE_ACCESS_KEY_ENCRYPTION:?from Infisical /semaphore}
+      # One SSH connection per host for the whole play: lab boards rate-limit SSH (UFW LIMIT).
+      ANSIBLE_PIPELINING: "True"
+      ANSIBLE_SSH_ARGS: "-o ControlMaster=auto -o ControlPersist=120s"
+    volumes:
+      - semaphore_data:/var/lib/semaphore
+      - semaphore_config:/etc/semaphore
+      - /root/ansible/id_ed25519:/home/semaphore/.ssh/id_ed25519:ro
+      - /root/ansible/known_hosts:/home/semaphore/.ssh/known_hosts:ro
+    networks:
+      - traefik
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  traefik:
+    name: traefik_default
+    external: true
+
+volumes:
+  semaphore_data:
+  semaphore_config:
