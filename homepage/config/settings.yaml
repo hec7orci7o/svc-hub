@@ -4,20 +4,20 @@ theme: dark
 color: slate
 headerStyle: boxed
 statusStyle: dot
-useEqualHeights: false
+useEqualHeights: true
 hideVersion: true
 disableUpdateCheck: true
 target: _self
 layout:
   Last 24 hours:
     style: row
-    columns: 5
+    columns: 3
   Security:
     style: row
-    columns: 4
+    columns: 3
   Infrastructure:
     style: row
-    columns: 4
+    columns: 3
   Automation:
     style: row
     columns: 3
@@ -26,4 +26,4 @@ layout:
     columns: 3
   Servers:
     style: row
-    columns: 6
+    columns: 3

@@ -50,9 +50,20 @@
             - field: { data: { result: { 0: { value: 1 } } } }
               label: Events
               format: number
+    - Account lockouts:
+        href: https://grafana.hectortoral.com/d/homelab-siem
+        widget:
+          type: customapi
+          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22audit%22%7D%20%7C~%20%60type%3D%28ANOM_LOGIN_FAILURES%7CRESP_ACCT_LOCK%29%60%20%5B24h%5D%29%29%20or%20vector%280%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Events
+              format: number
 
+# Every group holds a multiple of 3 cards so the 3-column grid has no gaps (see settings.yaml).
 # siteMonitor hits each backend directly from hermes (not through Traefik, whose LAN-only
-# allow-list would reject the container's source address). SysReptor has none: it forces
+# allow-list would reject the container's source address; Semaphore by name on traefik_default). SysReptor has none: it forces
 # HTTPS itself (SECURE_SSL_REDIRECT), so a plain-HTTP check can't pass.
 # Icons: dashboard-icons names, the app's own icon URL when the catalog has none, or a copy
 # in homepage/icons when the app forbids cross-origin use (Trek: CORP same-origin).
@@ -61,9 +72,6 @@
         icon: grafana.png
         href: https://grafana.hectortoral.com/d/homelab-siem
         siteMonitor: http://10.0.10.58:3000/api/health
-    - Proxy and WAF:
-        icon: traefik.png
-        href: https://grafana.hectortoral.com/d/homelab-traefik
     - SysReptor:
         icon: sysreptor.png
         href: https://sysreptor.hectortoral.com
@@ -80,10 +88,17 @@
         icon: infisical.png
         href: https://infisical.hectortoral.com
         siteMonitor: http://192.168.1.53:8081
+    - Semaphore:
+        icon: semaphore.png
+        href: https://semaphore.hectortoral.com
+        siteMonitor: http://semaphore:3000/api/ping
     - AdGuard Home:
         icon: adguard-home.png
         href: https://adguard.hectortoral.com
         siteMonitor: http://192.168.1.53:8080
+    - Proxy and WAF:
+        icon: traefik.png
+        href: https://grafana.hectortoral.com/d/homelab-traefik
     - Grafana:
         icon: grafana.png
         href: https://grafana.hectortoral.com/dashboards
