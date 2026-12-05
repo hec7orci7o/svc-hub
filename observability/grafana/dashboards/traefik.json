@@ -1,0 +1,509 @@
+{
+ "uid": "homelab-traefik",
+ "title": "Traefik proxy",
+ "tags": [
+  "homelab"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "version": 1,
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "editable": false,
+ "templating": {
+  "list": []
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Requests",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "sum(count_over_time({job=\"traefik\", host=\"hermes\"} [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "description": "",
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "title": "4xx",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "sum(count_over_time({job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" | status=~\"4..\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "description": "403 = blocked by the LAN/lab allow-lists.",
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "5xx",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "sum(count_over_time({job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" | status=~\"5..\" [$__range]))",
+     "queryType": "instant"
+    }
+   ],
+   "description": "",
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "Clients",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "count(sum by (client) (count_over_time({job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" [$__range])))",
+     "queryType": "instant"
+    }
+   ],
+   "description": "",
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Requests by service",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "sum by (router) (count_over_time({job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" [$__interval]))",
+     "queryType": "range",
+     "legendFormat": "{{router}}"
+    }
+   ],
+   "description": "",
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 60,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "title": "Responses by status",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "sum by (status) (count_over_time({job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" [$__interval]))",
+     "queryType": "range",
+     "legendFormat": "{{status}}"
+    }
+   ],
+   "description": "",
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 60,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "title": "p95 latency by service",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "quantile_over_time(0.95, {job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" | unwrap d [$__interval]) by (router) / 1e9",
+     "queryType": "range",
+     "legendFormat": "{{router}}"
+    }
+   ],
+   "description": "",
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "drawStyle": "line",
+      "fillOpacity": 10,
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 8,
+   "title": "Top clients",
+   "type": "table",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 12,
+    "w": 6,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "topk(15, sum by (client) (count_over_time({job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" [$__range])))",
+     "queryType": "instant"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "reduce",
+     "options": {
+      "labelsToFields": true,
+      "reducers": [
+       "lastNotNull"
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Field": true
+      },
+      "renameByName": {
+       "Last *": "requests",
+       "Last": "requests"
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "requests",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "title": "Top services",
+   "type": "table",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 12,
+    "w": 6,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "topk(15, sum by (router) (count_over_time({job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" [$__range])))",
+     "queryType": "instant"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "reduce",
+     "options": {
+      "labelsToFields": true,
+      "reducers": [
+       "lastNotNull"
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Field": true
+      },
+      "renameByName": {
+       "Last *": "requests",
+       "Last": "requests"
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "requests",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "title": "Errors and blocked requests (4xx/5xx)",
+   "type": "logs",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "{job=\"traefik\", host=\"hermes\"} | json router=\"RouterName\", status=\"DownstreamStatus\", client=\"ClientHost\", d=\"Duration\", method=\"RequestMethod\", addr=\"RequestAddr\", path=\"RequestPath\" | status >= 400 | line_format \"{{.status}} {{.client}} {{.method}} {{.addr}}{{.path}} ({{.router}})\"",
+     "queryType": "range"
+    }
+   ],
+   "description": "",
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true
+   }
+  }
+ ]
+}
