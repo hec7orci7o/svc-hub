@@ -19,7 +19,7 @@
         siteMonitor: http://192.168.1.53:8080
     - Grafana:
         icon: grafana.png
-        href: https://grafana.hectortoral.com/dashboards/f/
+        href: https://grafana.hectortoral.com/dashboards
         description: Security and proxy dashboards
         siteMonitor: http://10.0.10.58:3000/api/health
 - Apps:
