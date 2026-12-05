@@ -128,9 +128,7 @@
     - Minecraft:
         icon: minecraft.png
         description: Friends join via WARP
-        widget:
-          type: minecraft
-          url: udp://10.0.10.54:25565
+        ping: 10.0.10.54   # ponytail: board ping; the minecraft widget stretched the whole Apps row
 - Servers:
     - hermes:
         description: Router, proxy, DNS

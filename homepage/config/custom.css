@@ -8,3 +8,6 @@ body, #page_wrapper { background: #0f1218 !important; }
 /* Last 24 hours: the count is the content, the card name already says what it counts. */
 #layout-groups > .services-group:first-child .service-block-label { display: none; }
 #layout-groups > .services-group:first-child .service-block-value { font-size: 1.75rem; line-height: 2.25rem; font-weight: 500; }
+
+/* Same height for every link and server card (one-line and two-line cards alike). */
+#layout-groups > .services-group:not(:first-child) .service-title { min-height: 3.5rem; }
