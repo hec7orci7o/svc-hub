@@ -16,11 +16,12 @@ any other board.
 
 ## Steps
 
-1. **Create an onboarding key** in the Komodo Core UI (`http://192.168.1.53:9120`), in the
+1. **Create an onboarding key** in the Komodo Core UI (`https://komodo.hectortoral.com`), in the
    Servers section. It's a one-time-use key for the first handshake; no need to manage keys
    manually afterward (Core/Periphery rotate their own keys).
 
-   `--core-address` below must be the direct IP, never the Traefik-fronted domain — Periphery
+   `--core-address` below must be hermes' VLAN 10 IP (`10.0.10.1`; boards sit on VLAN 10 and
+   hermes drops LAN access to 9120), never the Traefik-fronted domain — Periphery
    has no LAN DNS for it and fails outright (confirmed in production: `Name or service not
    known`). This is also why `komodo/resources.toml` has no `address` field: Periphery dials
    Core (outbound), not the other way around — setting one signals the opposite mode.
@@ -34,7 +35,7 @@ any other board.
    sudo rm -f /etc/komodo/periphery.config.toml
    curl -sSL https://raw.githubusercontent.com/moghtech/komodo/main/scripts/setup-periphery.py \
      | sudo python3 - \
-     --core-address="http://192.168.1.53:9120" \
+     --core-address="http://10.0.10.1:9120" \
      --connect-as="lab56" \
      --onboarding-key="O-..."
 
