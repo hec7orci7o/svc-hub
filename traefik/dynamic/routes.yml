@@ -144,7 +144,7 @@ http:
     n8n:
       loadBalancer:
         servers:
-          - url: 'http://192.168.1.56:5678'
+          - url: 'http://10.0.10.56:5678'
 
     sysreptor:
       loadBalancer:
@@ -159,7 +159,7 @@ http:
     trek:
       loadBalancer:
         servers:
-          - url: 'http://192.168.1.56:3000'
+          - url: 'http://10.0.10.56:3000'
 
     adguard:
       loadBalancer:
@@ -184,4 +184,4 @@ http:
     opengym:
       loadBalancer:
         servers:
-          - url: 'http://192.168.1.56:8080'
+          - url: 'http://10.0.10.56:8080'
