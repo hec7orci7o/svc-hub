@@ -1,0 +1,67 @@
+# siteMonitor hits each backend directly from hermes (not through Traefik, whose LAN-only
+# allow-list would reject the container's source address).
+- Infra:
+    - Komodo:
+        icon: komodo.png
+        href: https://komodo.hectortoral.com
+        description: Stacks and deploys
+        siteMonitor: http://192.168.1.53:9120
+    - Infisical:
+        icon: infisical.png
+        href: https://infisical.hectortoral.com
+        description: Secrets
+        siteMonitor: http://192.168.1.53:8081
+    - AdGuard Home:
+        icon: adguard-home.png
+        href: https://adguard.hectortoral.com
+        description: DNS
+        siteMonitor: http://192.168.1.53:8080
+    - Grafana:
+        icon: grafana.png
+        href: https://grafana.hectortoral.com/dashboards/f/
+        description: Security and proxy dashboards
+        siteMonitor: http://10.0.10.58:3000/api/health
+- Apps:
+    - Home Assistant:
+        icon: home-assistant.png
+        href: https://home-assistant.hectortoral.com
+        siteMonitor: http://192.168.1.53:8123
+    - n8n:
+        icon: n8n.png
+        href: https://n8n.hectortoral.com
+        description: Automations
+        siteMonitor: http://10.0.10.56:5678/healthz
+    - OpenGym:
+        icon: mdi-dumbbell
+        href: https://opengym.hectortoral.com
+        siteMonitor: http://10.0.10.56:8080
+    - Trek:
+        icon: mdi-map-marker-path
+        href: https://trek.hectortoral.com
+        siteMonitor: http://10.0.10.56:3000
+- Security:
+    - Security dashboard:
+        icon: mdi-shield-account
+        href: https://grafana.hectortoral.com/d/homelab-security
+        description: Sign-ins, sudo, lockouts, firewall
+    - Traefik dashboard:
+        icon: traefik.png
+        href: https://grafana.hectortoral.com/d/homelab-traefik
+        description: Requests, errors, clients
+    - SysReptor:
+        icon: sysreptor.png
+        href: https://sysreptor.hectortoral.com
+        description: Pentest reports
+        siteMonitor: http://10.0.10.58:8000
+    - BloodHound:
+        icon: mdi-dog-side
+        href: https://bloodhound.hectortoral.com
+        description: AD attack paths
+        siteMonitor: http://10.0.10.58:8080
+- Games:
+    - Minecraft:
+        icon: minecraft.png
+        description: ares, friends via WARP
+        widget:
+          type: minecraft
+          url: udp://10.0.10.54:25565

@@ -1,0 +1,27 @@
+# Homepage (gethomepage.dev): start page with every homelab service and its up/down status.
+# No published port: Traefik reaches it over its own network (route "home", LAN-only).
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.9.1
+    restart: unless-stopped
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: home.hectortoral.com
+      LOG_TARGETS: stdout
+    volumes:
+      - homepage_config:/app/config
+      - ./config/settings.yaml:/app/config/settings.yaml:ro
+      - ./config/services.yaml:/app/config/services.yaml:ro
+      - ./config/widgets.yaml:/app/config/widgets.yaml:ro
+      - ./config/bookmarks.yaml:/app/config/bookmarks.yaml:ro
+    networks:
+      - traefik
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  traefik:
+    name: traefik_default
+    external: true
+
+volumes:
+  homepage_config:

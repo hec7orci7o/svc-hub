@@ -166,6 +166,19 @@ http:
               - '*.hectortoral.com'
         options: modern@file
 
+    home:
+      rule: 'Host(`home.hectortoral.com`)'
+      entryPoints: [websecure]
+      service: home
+      middlewares: [security-headers, lan-only]
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: 'hectortoral.com'
+            sans:
+              - '*.hectortoral.com'
+        options: modern@file
+
   services:
     # IP:port, not <board>.local — this container has no mDNS resolver.
     n8n:
@@ -222,3 +235,9 @@ http:
       loadBalancer:
         servers:
           - url: 'http://10.0.10.58:3100'
+
+    # Homepage has no published port: reached over the shared traefik_default network.
+    home:
+      loadBalancer:
+        servers:
+          - url: 'http://homepage:3000'
