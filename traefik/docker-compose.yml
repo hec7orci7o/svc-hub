@@ -84,10 +84,6 @@ services:
         max-size: 10m
         max-file: "3"
 
-secrets:
-  crowdsec_bouncer_key:
-    environment: CROWDSEC_BOUNCER_KEY
-
 volumes:
   traefik_certs:
   traefik_plugins:

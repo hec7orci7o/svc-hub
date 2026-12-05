@@ -31,7 +31,8 @@ http:
           crowdsecAppsecUnreachableBlock: true
           crowdsecAppsecBodyLimit: 10485760
           crowdsecLapiHost: crowdsec:8080
-          crowdsecLapiKeyFile: /run/secrets/crowdsec_bouncer_key
+          # From Traefik's env (Infisical /traefik via .env), filled in by the file provider's templating.
+          crowdsecLapiKey: '{{ env "CROWDSEC_BOUNCER_KEY" }}'
 
     lab-only:
       ipAllowList:
