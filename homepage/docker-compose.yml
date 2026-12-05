@@ -8,11 +8,9 @@ services:
       HOMEPAGE_ALLOWED_HOSTS: home.hectortoral.com
       LOG_TARGETS: stdout
     volumes:
-      - homepage_config:/app/config
-      - ./config/settings.yaml:/app/config/settings.yaml:ro
-      - ./config/services.yaml:/app/config/services.yaml:ro
-      - ./config/widgets.yaml:/app/config/widgets.yaml:ro
-      - ./config/bookmarks.yaml:/app/config/bookmarks.yaml:ro
+      # Whole directory, not single files: git replaces files on pull and a file bind mount would
+      # keep serving the old inode. Read-only, so every file Homepage expects is in the repo.
+      - ./config:/app/config:ro
     networks:
       - traefik
     security_opt:
@@ -22,6 +20,3 @@ networks:
   traefik:
     name: traefik_default
     external: true
-
-volumes:
-  homepage_config:
