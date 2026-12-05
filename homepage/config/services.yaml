@@ -32,6 +32,10 @@
         href: https://n8n.hectortoral.com
         description: Automations
         siteMonitor: http://10.0.10.56:5678/healthz
+    - Nod:
+        icon: n8n.png
+        href: https://nod.hectortoral.com
+        description: n8n's agent (builds and fixes workflows)
     - OpenGym:
         icon: mdi-dumbbell
         href: https://opengym.hectortoral.com

@@ -179,6 +179,21 @@ http:
               - '*.hectortoral.com'
         options: modern@file
 
+    # Nod (n8n's agent), self-hosted by hand on zeus (/home/htoral/nod/deployment/self-host, not Komodo),
+    # NOD_BIND_ADDRESS=10.0.10.56, NOD_PUBLIC_URL=https://nod.hectortoral.com. Host header must pass through.
+    nod:
+      rule: 'Host(`nod.hectortoral.com`)'
+      entryPoints: [websecure]
+      service: nod
+      middlewares: [security-headers, lan-only]
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: 'hectortoral.com'
+            sans:
+              - '*.hectortoral.com'
+        options: modern@file
+
   services:
     # IP:port, not <board>.local — this container has no mDNS resolver.
     n8n:
@@ -241,3 +256,8 @@ http:
       loadBalancer:
         servers:
           - url: 'http://homepage:3000'
+
+    nod:
+      loadBalancer:
+        servers:
+          - url: 'http://10.0.10.56:4310'
