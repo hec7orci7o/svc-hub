@@ -1,49 +1,64 @@
 - Seguridad 24 h:
-    - Resumen SIEM:
-        icon: mdi-shield-search
+    - SSH fallidos:
+        icon: mdi-account-cancel
         href: https://grafana.hectortoral.com/d/homelab-siem
-        description: Últimas 24 h en las 6 Raspberries · abrir SIEM
-        widgets:
-          - type: customapi
-            url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22sshd-session%22%7D%20%7C~%20%22%5E%28Failed%20%5C%5CS%2B%20for%7CInvalid%20user%29%22%20%5B24h%5D%29%29%20or%20vector%280%29
-            refreshInterval: 60000
-            display: block
-            mappings:
-              - field: { data: { result: { 0: { value: 1 } } } }
-                label: SSH fallidos
-                format: number
-          - type: customapi
-            url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22crowdsec%22%7D%20%7C%3D%20%22alert%20%3A%22%20%5B24h%5D%29%29%20or%20vector%280%29
-            refreshInterval: 60000
-            display: block
-            mappings:
-              - field: { data: { result: { 0: { value: 1 } } } }
-                label: Ataques WAF
-                format: number
-          - type: customapi
-            url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22kernel%22%7D%20%7C%3D%20%22UFW%20BLOCK%22%20%21~%20%22DST%3D%28224%5C%5C.%7C239%5C%5C.%7C255%5C%5C.255%7Cff0%29%22%20%5B24h%5D%29%29%20or%20vector%280%29
-            refreshInterval: 60000
-            display: block
-            mappings:
-              - field: { data: { result: { 0: { value: 1 } } } }
-                label: Bloqueos firewall
-                format: number
-          - type: customapi
-            url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22sudo%22%7D%20%7C%3D%20%22COMMAND%3D%22%20%5B24h%5D%29%29%20or%20vector%280%29
-            refreshInterval: 60000
-            display: block
-            mappings:
-              - field: { data: { result: { 0: { value: 1 } } } }
-                label: Comandos sudo
-                format: number
-          - type: customapi
-            url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22audit%22%7D%20%7C%3D%20%22type%3DSYSCALL%22%20%7C~%20%22key%3D%5C%22%28identity%7Csudoers%7Csshd%29%5C%22%22%20%5B24h%5D%29%29%20or%20vector%280%29
-            refreshInterval: 60000
-            display: block
-            mappings:
-              - field: { data: { result: { 0: { value: 1 } } } }
-                label: Cambios cuentas/SSH
-                format: number
+        description: Accesos rechazados
+        widget:
+          type: customapi
+          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22sshd-session%22%7D%20%7C~%20%22%5E%28Failed%20%5C%5CS%2B%20for%7CInvalid%20user%29%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: últimas 24 h
+              format: number
+    - Ataques WAF:
+        icon: mdi-shield-alert
+        href: https://grafana.hectortoral.com/d/homelab-siem
+        description: Bloqueados por OWASP CRS
+        widget:
+          type: customapi
+          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22crowdsec%22%7D%20%7C%3D%20%22alert%20%3A%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: últimas 24 h
+              format: number
+    - Firewall:
+        icon: mdi-wall-fire
+        href: https://grafana.hectortoral.com/d/homelab-siem
+        description: Conexiones bloqueadas
+        widget:
+          type: customapi
+          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22kernel%22%7D%20%7C%3D%20%22UFW%20BLOCK%22%20%21~%20%22DST%3D%28224%5C%5C.%7C239%5C%5C.%7C255%5C%5C.255%7Cff0%29%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: últimas 24 h
+              format: number
+    - sudo:
+        icon: mdi-console
+        href: https://grafana.hectortoral.com/d/homelab-siem
+        description: Comandos como root
+        widget:
+          type: customapi
+          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22sudo%22%7D%20%7C%3D%20%22COMMAND%3D%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: últimas 24 h
+              format: number
+    - Cambios críticos:
+        icon: mdi-file-lock
+        href: https://grafana.hectortoral.com/d/homelab-siem
+        description: Cuentas, sudoers, SSH
+        widget:
+          type: customapi
+          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22audit%22%7D%20%7C%3D%20%22type%3DSYSCALL%22%20%7C~%20%22key%3D%5C%22%28identity%7Csudoers%7Csshd%29%5C%22%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: últimas 24 h
+              format: number
 
 # siteMonitor hits each backend directly from hermes (not through Traefik, whose LAN-only
 # allow-list would reject the container's source address). SysReptor has none: it forces
