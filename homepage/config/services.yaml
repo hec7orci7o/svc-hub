@@ -1,5 +1,5 @@
 # siteMonitor hits each backend directly from hermes (not through Traefik, whose LAN-only
-# allow-list would reject the container's source address).
+# allow-list would reject the container's source address). SysReptor lists 10.0.10.58 in ALLOWED_HOSTS for this.
 - Infra:
     - Komodo:
         icon: komodo.png
