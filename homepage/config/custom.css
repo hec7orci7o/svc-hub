@@ -11,3 +11,4 @@ body, #page_wrapper { background: #0f1218 !important; }
 
 /* Same height for every link and server card (one-line and two-line cards alike). */
 #layout-groups > .services-group:not(:first-child) .service-title { min-height: 3.5rem; }
+#layout-groups > .services-group:not(:first-child) .service-tags { bottom: 0; align-items: center; }
