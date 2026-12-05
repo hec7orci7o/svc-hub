@@ -17,4 +17,5 @@
 
     - name: Result
       ansible.builtin.debug:
-        msg: "{{ (harden.stdout_lines | default(['skipped in check mode'])) | last }}"
+        msg: "{{ harden.stdout_lines | last }}"
+      when: not ansible_check_mode
