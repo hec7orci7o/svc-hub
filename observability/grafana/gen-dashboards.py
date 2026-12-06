@@ -94,7 +94,8 @@ def top(title, x, y, w, h, target, color=BLUE, unit="short", desc=""):
         d["displayName"] = re.sub(r"\{\{(\w+)\}\}", r"${__data.fields.\1}", target["legendFormat"])
     p["fieldConfig"] = {"defaults": {**d, "unit": unit, "min": 0, "noValue": "None",
                                      "color": {"mode": "continuous-BlYlRd"} if color == "heat" else {"mode": "fixed", "fixedColor": color}},
-                        "overrides": []}
+                        # label columns such as port 3100 stay text, not "3.10 K"
+                        "overrides": [{"matcher": {"id": "byType", "options": "string"}, "properties": [{"id": "unit", "value": "string"}]}]}
     return p
 
 def donut(title, x, y, w, h, targets, colors=None, desc=""):
@@ -150,6 +151,10 @@ def logs(title, x, y, w, h, targets, desc=""):
 def traces(title, x, y, w, h, traceql, desc=""):
     p = base(title, "table", x, y, w, h, [T(traceql)], desc)
     p["options"] = {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}}
+    # every span here comes from Traefik: hide the Service column so Duration fits
+    p["fieldConfig"] = {"defaults": {}, "overrides": [
+        {"matcher": {"id": "byName", "options": "traceService"}, "properties": [{"id": "custom.hidden", "value": True}]},
+        {"matcher": {"id": "byName", "options": "traceID"}, "properties": [{"id": "custom.width", "value": 150}]}]}
     return p
 
 COLOR_TEXT = {"type": "color-text"}

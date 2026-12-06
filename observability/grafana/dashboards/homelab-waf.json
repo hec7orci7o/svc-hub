@@ -353,7 +353,20 @@
       "fixedColor": "#FF9830"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -428,7 +441,20 @@
       "fixedColor": "#F2495C"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
    }
   },
   {

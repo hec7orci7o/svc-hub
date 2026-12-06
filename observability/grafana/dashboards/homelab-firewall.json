@@ -367,7 +367,20 @@
       "fixedColor": "#B877D9"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -442,7 +455,20 @@
       "fixedColor": "#FF9830"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -516,7 +542,20 @@
       "mode": "continuous-BlYlRd"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
    }
   },
   {
