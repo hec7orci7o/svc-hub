@@ -21,6 +21,8 @@ services:
       ANSIBLE_SSH_ARGS: "-o ControlMaster=auto -o ControlPersist=120s"
       # Lets users enrol a TOTP second factor (User > Settings).
       SEMAPHORE_TOTP_ENABLED: "true"
+      # Cron schedules (e.g. "Update packages", Sunday 05:00) in local time, not UTC.
+      SEMAPHORE_SCHEDULE_TIMEZONE: Europe/Madrid
     volumes:
       - semaphore_data:/var/lib/semaphore
       - semaphore_config:/etc/semaphore
