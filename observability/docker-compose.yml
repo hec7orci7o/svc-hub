@@ -1,6 +1,7 @@
-# Loki (logs from every board's Alloy) + Grafana (security and Traefik dashboards).
-# Only hermes reaches these ports (atlas DOCKER-USER): Traefik for Grafana and the lab boards' pushes,
-# hermes's own Alloy pushes to 10.0.10.58:3100 directly.
+# Loki (logs) + Prometheus (metrics) + Tempo (Traefik traces) + Alertmanager + Grafana.
+# Only hermes reaches the published ports (atlas DOCKER-USER): Traefik for Grafana and the lab boards'
+# pushes, hermes's own Alloy pushes to 10.0.10.58:3100/9090 directly, Traefik sends spans to :4317.
+# Configs are directory mounts; after editing one, restart that container.
 services:
   loki:
     image: grafana/loki:3.7.11
@@ -10,6 +11,7 @@ services:
       - "3100:3100"
     volumes:
       - ./loki.yaml:/etc/loki/loki.yaml:ro
+      - ./loki-rules:/etc/loki/rules/fake:ro
       - loki_data:/loki
     security_opt:
       - no-new-privileges:true
@@ -17,11 +19,61 @@ services:
       - ALL
     # ponytail: no healthcheck, the image has no wget/curl; check with curl atlas:3100/ready
 
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --web.enable-remote-write-receiver
+      # Latency charts link to the matching Tempo trace.
+      - --enable-feature=exemplar-storage
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+      - alertmanager_data:/alertmanager
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  tempo:
+    image: grafana/tempo:3.1.1
+    restart: unless-stopped
+    command: -target=all -config.file=/etc/tempo/tempo.yaml
+    ports:
+      - "4317:4317"
+    volumes:
+      - ./tempo:/etc/tempo:ro
+      - tempo_data:/var/tempo
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
   grafana:
     image: grafana/grafana:13.3.2
     restart: unless-stopped
     depends_on:
       - loki
+      - prometheus
+      - tempo
     ports:
       - "3000:3000"
     env_file: ./.env
@@ -52,3 +104,6 @@ services:
 volumes:
   loki_data:
   grafana_data:
+  prometheus_data:
+  alertmanager_data:
+  tempo_data:

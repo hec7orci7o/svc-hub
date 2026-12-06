@@ -1,0 +1,9 @@
+# No scrapes: every board's Alloy pushes here (remote_write), Tempo pushes span metrics.
+global:
+  evaluation_interval: 30s
+rule_files:
+  - /etc/prometheus/rules/*.yml
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]

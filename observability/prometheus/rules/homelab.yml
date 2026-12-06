@@ -1,0 +1,45 @@
+groups:
+  - name: boards
+    rules:
+      # Metrics are pushed, so a dead board never shows up as up == 0: watch for missing data instead.
+      - alert: BoardDown
+        expr: |
+          absent_over_time(node_boot_time_seconds{host="hermes"}[3m])
+          or absent_over_time(node_boot_time_seconds{host="ares"}[3m])
+          or absent_over_time(node_boot_time_seconds{host="apollo"}[3m])
+          or absent_over_time(node_boot_time_seconds{host="zeus"}[3m])
+          or absent_over_time(node_boot_time_seconds{host="cronos"}[3m])
+          or absent_over_time(node_boot_time_seconds{host="atlas"}[3m])
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "{{ $labels.host }} stopped sending metrics" }
+      - alert: HighTemperature
+        expr: max by (host) (node_thermal_zone_temp) > 75
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "{{ $labels.host }} at {{ $value | printf \"%.0f\" }}°C (throttles at 85)" }
+      - alert: DiskAlmostFull
+        expr: 1 - node_filesystem_avail_bytes / node_filesystem_size_bytes > 0.85
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "{{ $labels.host }} {{ $labels.mountpoint }} {{ $value | humanizePercentage }} full" }
+      - alert: LowMemory
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "{{ $labels.host }} has {{ $value | humanizePercentage }} memory available" }
+  - name: proxy
+    rules:
+      - alert: ServiceErrors
+        expr: |
+          sum by (service) (rate(traefik_service_requests_total{code=~"5.."}[5m]))
+            / sum by (service) (rate(traefik_service_requests_total[5m])) > 0.05
+          and sum by (service) (rate(traefik_service_requests_total[5m])) > 0.02
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "{{ $labels.service }} answers {{ $value | humanizePercentage }} with 5xx" }
+      - alert: CertificateExpiring
+        expr: min by (cn) (traefik_tls_certs_not_after) - time() < 14 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations: { summary: "Certificate {{ $labels.cn }} expires in {{ $value | humanizeDuration }}" }

@@ -1,6 +1,6 @@
 [[stack]]
 name = "observability"
-description = "Loki + Grafana (official images): security sign-ins and Traefik traffic dashboards"
+description = "Loki, Prometheus, Tempo, Alertmanager and Grafana (official images): logs, metrics, traces and alerts for every board and service"
 tags = ["observability", "security"]
 
 [stack.config]
