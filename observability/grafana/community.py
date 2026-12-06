@@ -199,6 +199,10 @@ def boards(d):
         if x["id"] == "filterFieldsByName": x["options"]["include"]["pattern"] = "/^Value #[^A]|^nodename$/"
         if x["id"] == "organize": x["options"]["renameByName"]["Value #B"] = "P99 CPU %"
     p99["options"]["cellHeight"] = "sm"
+    y99 = p99["gridPos"]["y"]  # one more grid unit so all six boards fit without scrolling
+    for p in panels(d):
+        if p["gridPos"]["y"] == y99 and p["type"] != "row": p["gridPos"]["h"] += 1
+        elif p["gridPos"]["y"] > y99: p["gridPos"]["y"] += 1
     return d
 
 # ------------------------------------------------------------------------------------------- Docker (Grafana Labs)
