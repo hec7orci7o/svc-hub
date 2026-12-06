@@ -28,6 +28,10 @@ services:
   redis:
     image: redis:8.12-alpine
     restart: unless-stopped
+    # The entrypoint only switches to the redis user when the command starts with redis-server; with
+    # `sh -c` it would stay root, and root without capabilities can't write /data (owned by redis):
+    # snapshots fail, Redis refuses writes (MISCONF) and the taskiq workers crash-loop at 200 % CPU.
+    user: redis
     command: sh -c 'exec redis-server --requirepass "$$REDIS_PASSWORD"'
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Please set REDIS_PASSWORD in .env file}
