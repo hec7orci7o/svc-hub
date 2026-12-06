@@ -81,6 +81,13 @@ discovery.relabel "containers" {
     regex         = "/observability-loki-1"
     action        = "drop"
   }
+  // Nor the secrets manager's: Loki can't delete (deletion_mode disabled), so a secret it ever logged
+  // would stay for the whole 30-day retention.
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "infisical"
+    action        = "drop"
+  }
   rule {
     source_labels = ["__meta_docker_container_name"]
     regex         = "/(.*)"
