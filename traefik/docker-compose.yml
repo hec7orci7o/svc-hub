@@ -89,7 +89,7 @@ services:
       - crowdsec_config:/etc/crowdsec
     security_opt:
       - no-new-privileges:true
-    # journald so Alloy ships WAF alerts to Loki (ident=crowdsec) for the SIEM dashboard.
+    # journald so Alloy ships WAF alerts to Loki (ident=crowdsec) for the CrowdSec WAF dashboard.
     logging:
       driver: journald
       options:
