@@ -11,6 +11,10 @@
 # own :80 setting untouched. Two manual steps not expressible here: enable "allow unencrypted
 # DoH" in Settings > Encryption, and add Traefik's IP to AdGuardHome.yaml's dns.trusted_proxies
 # (check AdGuard's logs after first deploy for the actual source IP).
+#
+# AdGuardHome.yaml also has querylog.size_memory: 100 (default 1000): AdGuard writes querylog.json
+# every that many queries, and Alloy on hermes ships that file to Loki, so a lower value keeps the
+# Grafana DNS dashboard close to real time. Edit it with the container stopped (AdGuard rewrites the file).
 
 services:
   adguard:
