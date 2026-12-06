@@ -1,0 +1,34 @@
+# After the 26.04 release upgrade the old cloud-init package left /etc/logrotate.d/cloud-init behind
+# (dpkg marks it obsolete and won't bring it back) next to cloud-init-base, which rotates the same
+# /var/log/cloud-init*.log. logrotate rejects the duplicate entry and logrotate.service fails every day.
+# Safe to re-run.
+- name: Remove the duplicate cloud-init logrotate config
+  hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Read both configs
+      ansible.builtin.stat:
+        path: "/etc/logrotate.d/{{ item }}"
+        checksum_algorithm: sha256
+      loop: [cloud-init, cloud-init-base]
+      register: conf
+
+    - name: Delete the old config when it is a copy of cloud-init-base
+      ansible.builtin.file:
+        path: /etc/logrotate.d/cloud-init
+        state: absent
+      when:
+        - conf.results[0].stat.exists and conf.results[1].stat.exists
+        - conf.results[0].stat.checksum == conf.results[1].stat.checksum
+
+    - name: Check that logrotate accepts its config
+      ansible.builtin.command: logrotate --debug /etc/logrotate.conf
+      register: check
+      changed_when: false
+      failed_when: "'error:' in check.stderr"
+
+    - name: Run logrotate once so the service is no longer failed
+      ansible.builtin.systemd_service:
+        name: logrotate.service
+        state: started
