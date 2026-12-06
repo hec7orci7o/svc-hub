@@ -18,6 +18,7 @@ HOST=hermes
 LOKI_URL=http://10.0.10.58:3100/loki/api/v1/push
 PROM_URL=http://10.0.10.58:9090/api/v1/write
 ALLOY_EXTRA=hermes.alloy
+ALLOY_EXTRA_DIR=/var/lib/docker/volumes/adguard_adguard_work/_data/data
 """
 
 [[stack]]

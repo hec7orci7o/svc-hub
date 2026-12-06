@@ -125,3 +125,32 @@ prometheus.scrape "services" {
   scrape_interval = "60s"
   forward_to      = [prometheus.remote_write.default.receiver]
 }
+
+// AdGuard Home's query log (ALLOY_EXTRA_DIR = its data dir) -> Loki, job="dns". Fields (QH domain,
+// IP client, Result.IsFiltered, Elapsed, ...) are parsed at query time with `| json`.
+// ponytail: tail_from_end skips the 90-day backlog, and also the first lines after AdGuard rotates the file.
+local.file_match "dns" {
+  path_targets = [{"__path__" = "/extra/querylog.json", "job" = "dns"}]
+}
+
+loki.source.file "dns" {
+  targets       = local.file_match.dns.targets
+  tail_from_end = true
+  forward_to    = [loki.process.dns.receiver]
+}
+
+loki.process "dns" {
+  // The raw DNS answer (base64) is most of each line and nobody reads it.
+  stage.replace {
+    expression = "(,\"(?:Orig)?Answer\":\"[^\"]*\")"
+    replace    = ""
+  }
+  stage.json {
+    expressions = { ts = "T" }
+  }
+  stage.timestamp {
+    source = "ts"
+    format = "RFC3339Nano"
+  }
+  forward_to = [loki.write.default.receiver]
+}
