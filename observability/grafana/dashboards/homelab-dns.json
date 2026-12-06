@@ -531,7 +531,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "topk(15, sum by (QH) (count_over_time({job=\"dns\"} | json [$__range])))",
+     "expr": "topk(10, sum by (QH) (count_over_time({job=\"dns\"} | json [$__range])))",
      "queryType": "instant",
      "legendFormat": "{{QH}}"
     }
@@ -540,11 +540,15 @@
     "orientation": "horizontal",
     "displayMode": "gradient",
     "valueMode": "color",
-    "namePlacement": "top",
+    "namePlacement": "left",
     "showUnfilled": true,
     "sizing": "manual",
-    "minVizHeight": 14,
-    "maxVizHeight": 22,
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
     "reduceOptions": {
      "calcs": [
       "lastNotNull"
@@ -601,7 +605,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "topk(15, sum by (QH) (count_over_time({job=\"dns\"} | json | Result_IsFiltered=\"true\" [$__range])))",
+     "expr": "topk(10, sum by (QH) (count_over_time({job=\"dns\"} | json | Result_IsFiltered=\"true\" [$__range])))",
      "queryType": "instant",
      "legendFormat": "{{QH}}"
     }
@@ -610,11 +614,15 @@
     "orientation": "horizontal",
     "displayMode": "gradient",
     "valueMode": "color",
-    "namePlacement": "top",
+    "namePlacement": "left",
     "showUnfilled": true,
     "sizing": "manual",
-    "minVizHeight": 14,
-    "maxVizHeight": 22,
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
     "reduceOptions": {
      "calcs": [
       "lastNotNull"
@@ -671,7 +679,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "topk(15, sum by (IP) (count_over_time({job=\"dns\"} | json [$__range])))",
+     "expr": "topk(10, sum by (IP) (count_over_time({job=\"dns\"} | json [$__range])))",
      "queryType": "instant",
      "legendFormat": "{{IP}}"
     }
@@ -680,11 +688,15 @@
     "orientation": "horizontal",
     "displayMode": "gradient",
     "valueMode": "color",
-    "namePlacement": "top",
+    "namePlacement": "left",
     "showUnfilled": true,
     "sizing": "manual",
-    "minVizHeight": 14,
-    "maxVizHeight": 22,
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
     "reduceOptions": {
      "calcs": [
       "lastNotNull"

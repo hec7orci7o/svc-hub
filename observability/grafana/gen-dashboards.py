@@ -83,8 +83,9 @@ def series(title, x, y, w, h, targets, unit="short", desc="", stack=False, draw=
 def top(title, x, y, w, h, target, color=BLUE, unit="short", desc=""):
     """Horizontal ranking from an instant topk query."""
     p = base(title, "bargauge", x, y, w, h, [target], desc)
-    p["options"] = {"orientation": "horizontal", "displayMode": "gradient", "valueMode": "color", "namePlacement": "top",
-                    "showUnfilled": True, "sizing": "manual", "minVizHeight": 14, "maxVizHeight": 22,
+    p["options"] = {"orientation": "horizontal", "displayMode": "gradient", "valueMode": "color", "namePlacement": "left",
+                    "showUnfilled": True, "sizing": "manual", "minVizHeight": 18, "maxVizHeight": 24,
+                    "text": {"titleSize": 12, "valueSize": 14},
                     "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": "queryType" in target}}
     if "queryType" in target:  # Loki instant results arrive as one table, a row per series: one bar per row
         p["transformations"] = [{"id": "sortBy", "options": {"sort": [{"field": "Value #A", "desc": True}]}}]
@@ -353,9 +354,9 @@ p.append(series("Queries", 0, y, 24, 8, [L(cnt(f'{D} | Result_IsFiltered!="true"
                 desc="AdGuard writes its log every 1000 queries, so the last minutes may be missing."))
 y += 8
 p += [
-    top("Top domains", 0, y, 8, 11, L(f'topk(15, sum by (QH) (count_over_time({D} [$__range])))', "{{QH}}", instant=True), BLUE),
-    top("Top blocked domains", 8, y, 8, 11, L(f'topk(15, sum by (QH) (count_over_time({BLOCKED} [$__range])))', "{{QH}}", instant=True), ORANGE),
-    top("Top clients", 16, y, 8, 11, L(f'topk(15, sum by (IP) (count_over_time({D} [$__range])))', "{{IP}}", instant=True), TEAL),
+    top("Top domains", 0, y, 8, 11, L(f'topk(10, sum by (QH) (count_over_time({D} [$__range])))', "{{QH}}", instant=True), BLUE),
+    top("Top blocked domains", 8, y, 8, 11, L(f'topk(10, sum by (QH) (count_over_time({BLOCKED} [$__range])))', "{{QH}}", instant=True), ORANGE),
+    top("Top clients", 16, y, 8, 11, L(f'topk(10, sum by (IP) (count_over_time({D} [$__range])))', "{{IP}}", instant=True), TEAL),
 ]
 y += 11
 p += [

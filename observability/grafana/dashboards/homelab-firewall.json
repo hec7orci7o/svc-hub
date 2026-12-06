@@ -326,11 +326,15 @@
     "orientation": "horizontal",
     "displayMode": "gradient",
     "valueMode": "color",
-    "namePlacement": "top",
+    "namePlacement": "left",
     "showUnfilled": true,
     "sizing": "manual",
-    "minVizHeight": 14,
-    "maxVizHeight": 22,
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
     "reduceOptions": {
      "calcs": [
       "lastNotNull"
@@ -396,11 +400,15 @@
     "orientation": "horizontal",
     "displayMode": "gradient",
     "valueMode": "color",
-    "namePlacement": "top",
+    "namePlacement": "left",
     "showUnfilled": true,
     "sizing": "manual",
-    "minVizHeight": 14,
-    "maxVizHeight": 22,
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
     "reduceOptions": {
      "calcs": [
       "lastNotNull"
@@ -466,11 +474,15 @@
     "orientation": "horizontal",
     "displayMode": "gradient",
     "valueMode": "color",
-    "namePlacement": "top",
+    "namePlacement": "left",
     "showUnfilled": true,
     "sizing": "manual",
-    "minVizHeight": 14,
-    "maxVizHeight": 22,
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
     "reduceOptions": {
      "calcs": [
       "lastNotNull"
