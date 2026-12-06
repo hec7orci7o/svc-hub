@@ -79,6 +79,7 @@ prometheus.exporter.unix "node" {
   procfs_path = "/host/proc"
   sysfs_path  = "/host/sys"
   rootfs_path = "/host/root"
+  udev_data_path = "/host/root/run/udev/data"
   filesystem {
     // snap squashfs mounts always read 100% full; overlay/tmpfs belong to containers and RAM.
     fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|ramfs|rpc_pipefs|securityfs|squashfs|sysfs|tmpfs|tracefs)$"
