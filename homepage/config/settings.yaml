@@ -9,7 +9,7 @@ hideVersion: true
 disableUpdateCheck: true
 target: _self
 layout:
-  Last 24 hours:
+  Status:
     style: row
     columns: 3
   Security:

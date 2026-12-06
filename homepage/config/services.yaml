@@ -1,65 +1,69 @@
-# Counts from Loki on atlas (hermes reaches 10.0.10.58:3100 directly).
-- Last 24 hours:
-    - Failed SSH logins:
-        href: https://grafana.hectortoral.com/d/homelab-siem
+# Status counters come from Prometheus on atlas (hermes reaches 10.0.10.58:9090 directly) and link to
+# the Grafana dashboard behind each one. Exposure on each card: does the hostname resolve in public DNS
+# (probe from hermes against 1.1.1.1, see alloy/hermes.alloy). Router port forwards can't be seen from inside.
+- Status:
+    - Services down:
+        href: https://grafana.hectortoral.com/d/homelab-services
         widget:
           type: customapi
-          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22sshd-session%22%7D%20%7C~%20%60%5E%28Failed%20%5CS%2B%20for%7CInvalid%20user%29%60%20%5B24h%5D%29%29%20or%20vector%280%29
+          url: http://10.0.10.58:9090/api/v1/query?query=count%28probe_success%7Bcheck%3D%22up%22%7D%20%3D%3D%200%29%20or%20vector%280%29
           refreshInterval: 60000
           mappings:
             - field: { data: { result: { 0: { value: 1 } } } }
-              label: Events
+              label: Services
               format: number
-    - WAF blocks:
-        href: https://grafana.hectortoral.com/d/homelab-siem
+    - Published online:
+        href: https://grafana.hectortoral.com/d/homelab-services
         widget:
           type: customapi
-          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22crowdsec%22%7D%20%7C%3D%20%22alert%20%3A%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          url: http://10.0.10.58:9090/api/v1/query?query=sum%28probe_success%7Bcheck%3D%22public-dns%22%7D%29
           refreshInterval: 60000
           mappings:
             - field: { data: { result: { 0: { value: 1 } } } }
-              label: Events
+              label: Hostnames
               format: number
-    - Firewall blocks:
-        href: https://grafana.hectortoral.com/d/homelab-siem
+    - Boards online:
+        href: https://grafana.hectortoral.com/d/homelab-boards
         widget:
           type: customapi
-          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22kernel%22%7D%20%7C%3D%20%22UFW%20BLOCK%22%20%21~%20%60DST%3D%28224%5C.%7C239%5C.%7C255%5C.255%7Cff0%29%60%20%5B24h%5D%29%29%20or%20vector%280%29
+          url: http://10.0.10.58:9090/api/v1/query?query=count%28up%7Bjob%3D%22integrations%2Funix%22%7D%20%3D%3D%201%29%20or%20vector%280%29
           refreshInterval: 60000
           mappings:
             - field: { data: { result: { 0: { value: 1 } } } }
-              label: Events
+              label: Boards
               format: number
-    - sudo commands:
-        href: https://grafana.hectortoral.com/d/homelab-siem
+    - Certificate expires in:
+        href: https://grafana.hectortoral.com/d/homelab-services
         widget:
           type: customapi
-          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22sudo%22%7D%20%7C%3D%20%22COMMAND%3D%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          url: http://10.0.10.58:9090/api/v1/query?query=floor%28min%28traefik_tls_certs_not_after%20-%20time%28%29%29%20%2F%2086400%29
           refreshInterval: 60000
           mappings:
             - field: { data: { result: { 0: { value: 1 } } } }
-              label: Events
+              label: Days
               format: number
-    - Critical file changes:
-        href: https://grafana.hectortoral.com/d/homelab-siem
+    - Hottest board:
+        href: https://grafana.hectortoral.com/d/homelab-boards
         widget:
           type: customapi
-          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22audit%22%7D%20%7C%3D%20%22type%3DSYSCALL%22%20%7C~%20%60key%3D%22%28identity%7Csudoers%7Csshd%29%22%60%20%5B24h%5D%29%29%20or%20vector%280%29
+          url: http://10.0.10.58:9090/api/v1/query?query=round%28max%28node_thermal_zone_temp%29%2C%200.1%29
           refreshInterval: 60000
           mappings:
             - field: { data: { result: { 0: { value: 1 } } } }
-              label: Events
-              format: number
-    - Account lockouts:
-        href: https://grafana.hectortoral.com/d/homelab-siem
+              label: Temperature
+              format: text
+              suffix: " °C"
+    - Fullest disk:
+        href: https://grafana.hectortoral.com/d/homelab-boards
         widget:
           type: customapi
-          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22audit%22%7D%20%7C~%20%60type%3D%28ANOM_LOGIN_FAILURES%7CRESP_ACCT_LOCK%29%60%20%5B24h%5D%29%29%20or%20vector%280%29
+          url: http://10.0.10.58:9090/api/v1/query?query=round%28max%281%20-%20node_filesystem_avail_bytes%7Bmountpoint%3D%22%2F%22%7D%20%2F%20node_filesystem_size_bytes%7Bmountpoint%3D%22%2F%22%7D%29%20%2A%20100%29
           refreshInterval: 60000
           mappings:
             - field: { data: { result: { 0: { value: 1 } } } }
-              label: Events
-              format: number
+              label: Used
+              format: text
+              suffix: " %"
 
 # Every group holds a multiple of 3 cards so the 3-column grid has no gaps (see settings.yaml).
 # siteMonitor hits each backend directly from hermes (not through Traefik, whose LAN-only
@@ -68,67 +72,236 @@
 # Icons: dashboard-icons names, the app's own icon URL when the catalog has none, or a copy
 # in homepage/icons when the app forbids cross-origin use (Trek: CORP same-origin).
 - Security:
-    - SIEM:
-        icon: grafana.png
-        href: https://grafana.hectortoral.com/d/homelab-siem
-        siteMonitor: http://10.0.10.58:3000/api/health
+    - CrowdSec:
+        icon: crowdsec.png
+        href: https://grafana.hectortoral.com/d/homelab-waf
+        widget:
+          type: customapi
+          url: http://10.0.10.58:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bjob%3D%22journal%22%2C%20ident%3D%22crowdsec%22%7D%20%7C%3D%20%22alert%20%3A%22%20%5B24h%5D%29%29%20or%20vector%280%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Blocked, 24 h
+              format: number
     - SysReptor:
         icon: sysreptor.png
         href: https://sysreptor.hectortoral.com
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22SysReptor%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - BloodHound:
         icon: https://bloodhound.hectortoral.com/ui/favicon-dark.ico
         href: https://bloodhound.hectortoral.com
         siteMonitor: http://10.0.10.58:8080
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22BloodHound%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
 - Infrastructure:
     - Komodo:
         icon: komodo.png
         href: https://komodo.hectortoral.com
         siteMonitor: http://192.168.1.53:9120
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22Komodo%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - Infisical:
         icon: infisical.png
         href: https://infisical.hectortoral.com
         siteMonitor: http://192.168.1.53:8081
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22Infisical%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - Semaphore:
         icon: semaphore.png
         href: https://semaphore.hectortoral.com
         siteMonitor: http://semaphore:3000/api/ping
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22Semaphore%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - AdGuard Home:
         icon: adguard-home.png
         href: https://adguard.hectortoral.com
         siteMonitor: http://192.168.1.53:8080
-    - Proxy and WAF:
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22AdGuard%20Home%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
+    - Traefik:
         icon: traefik.png
         href: https://grafana.hectortoral.com/d/homelab-traefik
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=round%28sum%28increase%28traefik_service_requests_total%7Bservice%21~%22%28prometheus%7Cloki%29%40file%22%7D%5B24h%5D%29%29%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Requests, 24 h
+              format: number
     - Grafana:
         icon: grafana.png
         href: https://grafana.hectortoral.com/dashboards
         siteMonitor: http://10.0.10.58:3000/api/health
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22Grafana%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
 - Automation:
     - Home Assistant:
         icon: home-assistant.png
         href: https://home-assistant.hectortoral.com
         siteMonitor: http://192.168.1.53:8123
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22Home%20Assistant%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - n8n:
         icon: n8n.png
         href: https://n8n.hectortoral.com
         siteMonitor: http://10.0.10.56:5678/healthz
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22n8n%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - Nod:
         icon: https://nod.hectortoral.com/apple-touch-icon.png
         href: https://nod.hectortoral.com
         siteMonitor: http://10.0.10.56:4310/
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22Nod%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
 - Apps:
     - OpenGym:
         icon: https://opengym.hectortoral.com/icon-180.png
         href: https://opengym.hectortoral.com
         siteMonitor: http://10.0.10.56:8080
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22OpenGym%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - Trek:
         icon: /icons/trek.png
         href: https://trek.hectortoral.com
         siteMonitor: http://10.0.10.56:3000
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=max%28probe_success%7Bcheck%3D%22public-dns%22%2C%20service%3D%22Trek%22%7D%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Exposure
+              remap:
+                - value: "0"
+                  to: LAN only
+                - value: "1"
+                  to: Public
     - Minecraft:
         icon: minecraft.png
         description: Friends join via WARP
-        ping: 10.0.10.54   # ponytail: board ping; the minecraft widget stretched the whole Apps row
+        href: https://grafana.hectortoral.com/d/homelab-minecraft
+        ping: 10.0.10.54
+        widget:
+          type: customapi
+          url: http://10.0.10.58:9090/api/v1/query?query=round%28max%28probe_duration_seconds%7Bservice%3D%22Minecraft%22%7D%29%20%2A%201000%2C%200.1%29
+          refreshInterval: 60000
+          mappings:
+            - field: { data: { result: { 0: { value: 1 } } } }
+              label: Connect time
+              format: text
+              suffix: " ms"
 - Servers:
     - hermes:
         description: Router, proxy, DNS
@@ -146,5 +319,5 @@
         description: Unused
         ping: 10.0.10.57
     - atlas:
-        description: Grafana, Loki, pentest tools
+        description: Grafana, Loki, Prometheus, pentest tools
         ping: 10.0.10.58
