@@ -34,3 +34,26 @@ datasources:
         spanEndTimeShift: 1m
         customQuery: true
         query: '{job="traefik"} |= "$${__trace.traceId}"'
+  # Cloudflare API through the Infinity plugin, read-only token from Infisical /cloudflare-monitoring.
+  # Infinity appends each query's path to the base URL. The dashboard looks up the zone and account IDs by
+  # name; alert rules can't, so they use the second datasource (account ID from Infisical, not this public repo).
+  - name: Cloudflare
+    uid: cloudflare
+    type: yesoreyeram-infinity-datasource
+    url: https://api.cloudflare.com/client/v4
+    editable: false
+    jsonData:
+      auth_method: bearerToken
+      allowedHosts: [https://api.cloudflare.com]
+    secureJsonData:
+      bearerToken: $CF_API_TOKEN
+  - name: Cloudflare account
+    uid: cloudflare-account
+    type: yesoreyeram-infinity-datasource
+    url: https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID
+    editable: false
+    jsonData:
+      auth_method: bearerToken
+      allowedHosts: [https://api.cloudflare.com]
+    secureJsonData:
+      bearerToken: $CF_API_TOKEN

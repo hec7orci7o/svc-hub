@@ -19,6 +19,7 @@ compose_cmd_wrapper_include = ["config"]
 environment = """
 """
 
-# Secrets (GRAFANA_ADMIN_PASSWORD, read only on Grafana's first start) come from Infisical svc-hub/prod /observability.
+# Secrets come from Infisical svc-hub/prod: /observability (GRAFANA_ADMIN_PASSWORD, read only on Grafana's first
+# start) and /cloudflare-monitoring (read-only CF_API_TOKEN and CF_ACCOUNT_ID for the Cloudflare datasources).
 [stack.config.pre_deploy]
-command = "INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/fetch-env.sh /observability"
+command = "INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/fetch-env.sh /observability && INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/fetch-env.sh /cloudflare-monitoring"

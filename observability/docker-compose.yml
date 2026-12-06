@@ -72,6 +72,9 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
+      # Infinity (Grafana Labs) queries the Cloudflare API for the Cloudflare dashboard; installed before
+      # Grafana starts so the provisioned datasource finds it. ponytail: pinned by hand, Renovate doesn't see it.
+      GF_PLUGINS_PREINSTALL_SYNC: yesoreyeram-infinity-datasource@4.1.8
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
