@@ -181,12 +181,14 @@ modules:
     module  = "http"
     labels  = { service = "Grafana", check = "up", project = "observability", router = "grafana@file" }
   }
-  target {
-    name    = "Home Assistant"
-    address = "https://home-assistant.hectortoral.com/"
-    module  = "http"
-    labels  = { service = "Home Assistant", check = "up", project = "home-assistant", router = "home-assistant@file" }
-  }
+  // Home Assistant stack stopped until needed (2026-12-06): uncomment when it runs again, or the
+  // "service down" alert fires for a service that is off on purpose.
+  // target {
+  //   name    = "Home Assistant"
+  //   address = "https://home-assistant.hectortoral.com/"
+  //   module  = "http"
+  //   labels  = { service = "Home Assistant", check = "up", project = "home-assistant", router = "home-assistant@file" }
+  // }
   target {
     name    = "Homepage"
     address = "https://home.hectortoral.com/"
