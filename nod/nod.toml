@@ -1,0 +1,17 @@
+[[stack]]
+name = "nod"
+description = "Nod, n8n's agent (built from a clone of github.com/n8n-io/nod on zeus; see docker-compose.yml)"
+tags = ["nod"]
+
+[stack.config]
+server = "lab56"
+links = ["https://nod.hectortoral.com"]
+linked_repo = "hec7orci7o/svc-hub"
+run_directory = "nod"
+file_paths = ["docker-compose.yml"]
+# Its images are built on zeus (nod-*:local): nothing to pull.
+auto_pull = false
+
+# Masks env values in the `docker compose config` output Komodo logs (see infisical/compose-config.sh).
+compose_cmd_wrapper = "sh ../infisical/compose-config.sh [[COMPOSE_COMMAND]]"
+compose_cmd_wrapper_include = ["config"]
