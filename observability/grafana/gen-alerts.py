@@ -24,8 +24,10 @@ RULES = {
          "lt", 0.10, "10m", "warning", "{{ $labels.host }} has {{ humanizePercentage $values.A.Value }} memory free"),
     ],
     "Services": [
-        ("service-down", "Service down", PROM, "min by (service) (probe_success)",
+        ("service-down", "Service down", PROM, 'min by (service) (probe_success{check="up"})',
          "lt", 1, "3m", "critical", "{{ $labels.service }} is not responding"),
+        ("service-published", "Service published on the internet", PROM, 'max by (service) (probe_success{check="public-dns"})',
+         "gt", 0, "0s", "warning", "{{ $labels.service }} now resolves in public DNS"),
         ("container-restarting", "Container restarting", PROM,
          'max by (host, name) (changes(container_start_time_seconds{name!=""}[15m]))',
          "gt", 2, "0s", "warning", "{{ $labels.name }} on {{ $labels.host }} restarted {{ $values.A.Value }} times in 15 min"),

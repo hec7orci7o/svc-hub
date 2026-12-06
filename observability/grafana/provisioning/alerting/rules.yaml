@@ -147,7 +147,7 @@ groups:
         to: 0
       model:
         refId: A
-        expr: min by (service) (probe_success)
+        expr: min by (service) (probe_success{check="up"})
         instant: true
     - refId: C
       datasourceUid: __expr__
@@ -167,6 +167,37 @@ groups:
       severity: critical
     annotations:
       summary: '{{ $labels.service }} is not responding'
+  - uid: service-published
+    title: Service published on the internet
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: max by (service) (probe_success{check="public-dns"})
+        instant: true
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.service }} now resolves in public DNS'
   - uid: container-restarting
     title: Container restarting
     condition: C
