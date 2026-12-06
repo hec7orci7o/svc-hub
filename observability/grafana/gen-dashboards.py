@@ -703,7 +703,8 @@ for root, _, files in os.walk(OUT):
         if f.endswith(".json"): os.remove(os.path.join(root, f))
 for d in ALL:
     os.makedirs(os.path.join(OUT, d["folder"]), exist_ok=True)
-    with open(os.path.join(OUT, d["folder"], f"{d['uid']}.json"), "w") as fh:
+    name = re.sub(r"[^a-z0-9]+", "-", d["title"].lower()).strip("-")  # file named after the title, e.g. crowdsec-waf.json
+    with open(os.path.join(OUT, d["folder"], f"{name}.json"), "w") as fh:
         json.dump({k: v for k, v in d.items() if k != "folder"}, fh, indent=1)
 for root, dirs, _ in os.walk(OUT, topdown=False):
     for x in dirs:
