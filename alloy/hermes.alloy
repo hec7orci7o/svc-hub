@@ -32,76 +32,91 @@ modules:
     name    = "AdGuard Home"
     address = "https://adguard.hectortoral.com/"
     module  = "http"
+    labels  = { service = "AdGuard Home" }
   }
   target {
     name    = "BloodHound"
     address = "https://bloodhound.hectortoral.com/ui/"
     module  = "http"
+    labels  = { service = "BloodHound" }
   }
   target {
     name    = "Grafana"
     address = "https://grafana.hectortoral.com/api/health"
     module  = "http"
+    labels  = { service = "Grafana" }
   }
   target {
     name    = "Home Assistant"
     address = "https://home-assistant.hectortoral.com/"
     module  = "http"
+    labels  = { service = "Home Assistant" }
   }
   target {
     name    = "Homepage"
     address = "https://home.hectortoral.com/"
     module  = "http"
+    labels  = { service = "Homepage" }
   }
   target {
     name    = "Infisical"
     address = "https://infisical.hectortoral.com/api/status"
     module  = "http"
+    labels  = { service = "Infisical" }
   }
   target {
     name    = "Komodo"
     address = "https://komodo.hectortoral.com/"
     module  = "http"
+    labels  = { service = "Komodo" }
   }
   target {
     name    = "n8n"
     address = "https://n8n.hectortoral.com/healthz"
     module  = "http"
+    labels  = { service = "n8n" }
   }
   target {
     name    = "Nod"
     address = "https://nod.hectortoral.com/"
     module  = "http"
+    labels  = { service = "Nod" }
   }
   target {
     name    = "OpenGym"
     address = "https://opengym.hectortoral.com/"
     module  = "http"
+    labels  = { service = "OpenGym" }
   }
   target {
     name    = "Semaphore"
     address = "https://semaphore.hectortoral.com/api/ping"
     module  = "http"
+    labels  = { service = "Semaphore" }
   }
   target {
     name    = "SysReptor"
     address = "https://sysreptor.hectortoral.com/"
     module  = "http"
+    labels  = { service = "SysReptor" }
   }
   target {
     name    = "Trek"
     address = "https://trek.hectortoral.com/"
     module  = "http"
+    labels  = { service = "Trek" }
   }
   target {
     name    = "Minecraft"
     address = "10.0.10.54:25565"
     module  = "tcp"
+    labels  = { service = "Minecraft" }
   }
   target {
     name    = "DNS (AdGuard)"
     address = "192.168.1.53:53"
     module  = "dns"
+    labels  = { service = "DNS (AdGuard)" }
   }
 }
 

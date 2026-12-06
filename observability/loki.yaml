@@ -33,14 +33,5 @@ compactor:
   working_directory: /loki/compactor
   retention_enabled: true
   delete_request_store: filesystem
-# Alerting rules from ./loki-rules (mounted as tenant "fake", the tenant when auth is off).
-ruler:
-  storage:
-    type: local
-    local:
-      directory: /etc/loki/rules
-  rule_path: /loki/ruler
-  alertmanager_url: http://alertmanager:9093
-  enable_alertmanager_v2: true
 analytics:
   reporting_enabled: false
