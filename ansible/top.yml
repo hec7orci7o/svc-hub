@@ -1,0 +1,28 @@
+# On-demand "who is using the CPU": the busiest processes on each board right now, with the container
+# they belong to. Costs nothing until it runs (per-container history is already in Grafana's Docker
+# dashboard). One board only: run the Semaphore task with the CLI args  --limit atlas
+- name: Busiest processes
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    top_n: 12
+  tasks:
+    - name: Sample CPU for 2 seconds
+      ansible.builtin.shell: |
+        set -eu
+        ids=$(docker ps --no-trunc --format '{{ '{{' }}.ID{{ '}}' }} {{ '{{' }}.Names{{ '}}' }}' 2>/dev/null || true)
+        printf '%7s %6s %6s %8s  %-30s %s\n' PID CPU MEM RES CONTAINER COMMAND
+        # The first top iteration averages since boot; the second one is the last 2 seconds.
+        top -b -n 2 -d 2 -c -w 512 -e m -o %CPU | awk '/^top -/{n++} n==2 && /^ *[0-9]+ / && !/top -b -n 2/' | head -n {{ top_n }} |
+        while read -r pid user pr ni virt res shr s cpu mem time cmd; do
+          id=$(grep -o '[0-9a-f]\{64\}' /proc/"$pid"/cgroup 2>/dev/null | head -n 1 || true)
+          c=$(printf '%s\n' "$ids" | awk -v i="$id" 'i != "" && $1 == i {print $2}')
+          printf '%7s %5s%% %5s%% %8s  %-30s %.90s\n' "$pid" "$cpu" "$mem" "$res" "${c:--}" "$cmd"
+        done
+      register: top
+      changed_when: false
+
+    - name: Show them
+      ansible.builtin.debug:
+        msg: "{{ top.stdout_lines }}"
