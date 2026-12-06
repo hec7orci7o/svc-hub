@@ -215,8 +215,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "legendFormat": "{{instance}}",
-     "expr": "sum by (instance) (rate(container_cpu_usage_seconds_total{job=~\"$job\",instance=~\"$instance\", name!=\"\"}[$__rate_interval])) / sum by (instance) (last_over_time(machine_cpu_cores{job=~\"$job\",instance=~\"$instance\"}[10m])) * 100"
+     "expr": "sum(rate(container_cpu_usage_seconds_total{job=~\"$job\",instance=~\"$instance\", name!=\"\"}[$__rate_interval])) / sum(last_over_time(machine_cpu_cores{job=~\"$job\",instance=~\"$instance\"}[10m])) * 100"
     }
    ],
    "title": "CPU usage",
@@ -401,7 +400,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "100 *\n  rate(container_cpu_usage_seconds_total{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"}[$__rate_interval])\n",
+     "expr": "sum by (instance, name) (100 *\n  rate(container_cpu_usage_seconds_total{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"}[$__rate_interval]))",
      "format": "time_series",
      "instant": false,
      "legendFormat": "{{name}}",
@@ -508,7 +507,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "container_memory_usage_bytes{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"}",
+     "expr": "sum by (instance, name) (container_memory_usage_bytes{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"})",
      "format": "time_series",
      "instant": false,
      "legendFormat": "{{name}}",
@@ -621,7 +620,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "rate(container_fs_reads_total{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"}[$__rate_interval])",
+     "expr": "sum by (instance, name, device) (rate(container_fs_reads_total{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"}[$__rate_interval]))",
      "format": "time_series",
      "instant": false,
      "legendFormat": "{{name}}/{{device}} read",
@@ -632,7 +631,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "rate(container_fs_writes_total{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"}[$__rate_interval])",
+     "expr": "sum by (instance, name, device) (rate(container_fs_writes_total{job!=\"kubelet\", name!=\"\",job=~\"$job\",instance=~\"$instance\",name=~\"$name\"}[$__rate_interval]))",
      "format": "time_series",
      "instant": false,
      "legendFormat": "{{name}}/{{device}} write",

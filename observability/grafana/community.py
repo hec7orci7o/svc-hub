@@ -181,7 +181,25 @@ def boards(d):
                                     "tooltip": {"mode": "multi", "sort": "desc"}}})
     job = var(d, "job")
     job.update(hide=2, current={"text": "integrations/unix", "value": "integrations/unix"})
-    return strings(d, translate)
+    d = strings(d, translate)
+    # Here instance is the board's name (Alloy sets it to the host), so the IP column and the Name
+    # selector repeat the Host column and the Board selector.
+    var(d, "name").update(hide=2, current={"text": "All", "value": "$__all"})
+    var(d, "instance").update(label="Board")
+    t = next(p for p in panels(d) if p.get("title", "").startswith("All boards") and p["type"] == "table")
+    keep = next(x for x in t["transformations"] if x["id"] == "filterFieldsByName")["options"]["include"]
+    keep["names"] = [n for n in keep["names"] if n != "IP"]
+    keep["names"].insert(keep["names"].index("Health") + 1, "Temp")
+    t["options"].update(cellHeight="sm", footer={**t["options"].get("footer", {}), "enablePagination": False})
+    t["gridPos"]["h"] = 8  # six boards fit without the upstream's empty space
+    for p in panels(d):
+        if p["gridPos"]["y"] >= 12: p["gridPos"]["y"] -= 3
+    p99 = next(p for p in panels(d) if p.get("title", "").startswith("P99"))
+    for x in p99["transformations"]:
+        if x["id"] == "filterFieldsByName": x["options"]["include"]["pattern"] = "/^Value #[^A]|^nodename$/"
+        if x["id"] == "organize": x["options"]["renameByName"]["Value #B"] = "P99 CPU %"
+    p99["options"]["cellHeight"] = "sm"
+    return d
 
 # ------------------------------------------------------------------------------------------- Docker (Grafana Labs)
 def docker(d):
@@ -196,9 +214,12 @@ def docker(d):
         if p["title"] == "Memory used": p["gridPos"].update(x=16, w=8)
         if p["title"] == "CPU usage" and p["type"] == "stat":  # one value per board, not one per container
             p["gridPos"].update(x=8, w=8)
-            p["targets"] = [{"refId": "A", "datasource": PROM, "legendFormat": "{{instance}}",
-                             "expr": 'sum by (instance) (rate(container_cpu_usage_seconds_total{job=~"$job",instance=~"$instance", name!=""}[$__rate_interval]))'
-                                     ' / sum by (instance) (machine_cpu_cores{job=~"$job",instance=~"$instance"}) * 100'}]
+            p["targets"] = [{"refId": "A", "datasource": PROM,
+                             "expr": 'sum(rate(container_cpu_usage_seconds_total{job=~"$job",instance=~"$instance", name!=""}[$__rate_interval]))'
+                                     ' / sum(machine_cpu_cores{job=~"$job",instance=~"$instance"}) * 100'}]
+        if p["type"] == "timeseries":  # one line per container, not one per cgroup id (a restart starts a new one)
+            for t in p["targets"]:
+                t["expr"] = f'sum by (instance, name{", device" if "device" in t.get("legendFormat", "") else ""}) ({t["expr"].strip()})'
     # cAdvisor stamps machine_* with the time it last read the hardware (every 5 min), so a plain selector
     # often falls outside Prometheus's 5 min lookback and a board drops out.
     d = strings(d, lambda s: re.sub(r"(machine_\w+\{[^}]*\})", r"last_over_time(\1[10m])", s))
@@ -247,6 +268,26 @@ def ssh(d):
         for t in p.get("targets", []):
             for k in ("expr", "legendFormat"):
                 if k in t: t[k] = fix(t[k])
+    for p in panels(d):
+        title = p.get("title")
+        for t in p.get("targets", []):
+            if p["type"] == "stat" and title in ("Total Opened Connection", "Total Failed Connection"):
+                t["expr"] = t["expr"].replace("sum by(host) (", "sum (")  # one total, not six unlabeled tiles
+            if title in ("SSH Log Lines", "SSH Log in bytes"):
+                t["expr"] = f"sum({t['expr']})"
+        p["title"] = {"Total Opened Connection": "Sessions opened", "Total Failed Connection": "Failed logins",
+                      "Total Failed - Unique IP": "Failing IPs"}.get(title, title)
+        for x in p.get("transformations", []):
+            if title == "Total Failed - Unique IP" and x["id"] == "organize":
+                x["options"]["excludeByName"] = {"label": True}  # upstream listed the author's own IPs here
+        if p["type"] == "table" and any(x["id"] == "extractFields" for x in p.get("transformations", [])):
+            # Grafana 13 log frames carry labelTypes and the stream labels: keep when, where, who and from where.
+            p["transformations"] = [x for x in p["transformations"] if x["id"] != "organize"]
+            i = next(i for i, x in enumerate(p["transformations"]) if x["id"] == "extractFields") + 1
+            p["transformations"][i:i] = [
+                {"id": "filterFieldsByName", "options": {"include": {"names": ["Time", "host", "username", "ip"]}}},
+                {"id": "organize", "options": {"indexByName": {"Time": 0, "host": 1, "username": 2, "ip": 3},
+                                               "renameByName": {"host": "Board", "username": "User", "ip": "IP"}}}]
     d["templating"]["list"] = [{"name": "host", "label": "Board", "type": "query", "datasource": LOKI,
                                 "query": {"label": "host", "stream": '{job="journal", ident="sshd-session"}', "type": 1,
                                           "refId": "LokiVariableQueryEditor-VariableQuery"},
@@ -286,14 +327,17 @@ SOURCES = [
     ("community-boards.json", "Node Exporter Dashboard by starsliao (grafana.com 11074, generic JOB edition)", "starsliao/Prometheus",
      "d6b2d5e0cbadb5305c5673a63f6bf3237a51cb3f", "node_exporter/Node Exporter Dashboard 20240520 通用JOB分组版-1716347618609.json",
      boards, APACHE, "Translated from Chinese; origin_prometheus label removed; P99 table computed with subqueries instead of "
-     "recording rules; process_* queries removed; temperature column and chart added; the author's host-specific overrides removed."),
+     "recording rules; process_* queries removed; temperature column and chart added; IP column and Name selector "
+     "hidden (instance is the board name here); the author's host-specific overrides removed."),
     ("community-docker.json", "Docker overview, docker-mixin (Grafana Cloud Docker integration)", "grafana/jsonnet-libs",
      "620b8b415f64286bf6ff8fe28590c81549155044", "docker-mixin/dashboards_out/docker.json", docker,
-     APACHE + " (Copyright (c) 2020 Grafana Labs)", "Network, disk usage and memory reservation panels removed; CPU stat per board; "
-     "machine_* read with last_over_time; board selector allows several; Containers table (uptime, restarts) added."),
+     APACHE + " (Copyright (c) 2020 Grafana Labs)", "Network, disk usage and memory reservation panels removed; "
+     "machine_* read with last_over_time; CPU stat over the selected boards; container series summed by name; board "
+     "selector allows several; Containers table (uptime, restarts) added."),
     ("community-ssh.json", "SSH Logs (grafana.com 17514)", "voidquark/grafana-dashboards",
      "43ab053dcc29f04cda5a5e28b92d6b89ae3d1a8c", "loki/ssh-logs.json", ssh, mit("2022 VoidQuark"),
-     "Queries read sshd messages from the journal (no syslog prefix); instance label is host; variables replaced by a board selector."),
+     "Queries read sshd messages from the journal (no syslog prefix); instance label is host; variables replaced by a board selector; "
+     "totals summed over boards; three stat titles shortened; log tables show time, board, user and IP."),
 ]
 
 notice = ["Third-party dashboards in this directory, adapted by ../community.py (everything else here is",

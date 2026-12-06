@@ -34,13 +34,13 @@ community-boards.json
   Node Exporter Dashboard by starsliao (grafana.com 11074, generic JOB edition)
   https://github.com/starsliao/Prometheus/blob/d6b2d5e0cbadb5305c5673a63f6bf3237a51cb3f/node_exporter/Node Exporter Dashboard 20240520 通用JOB分组版-1716347618609.json
   Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
-  Changes: datasources pinned to this Grafana's, import fields removed, "homelab" tag, uid, title and description. Translated from Chinese; origin_prometheus label removed; P99 table computed with subqueries instead of recording rules; process_* queries removed; temperature column and chart added; the author's host-specific overrides removed.
+  Changes: datasources pinned to this Grafana's, import fields removed, "homelab" tag, uid, title and description. Translated from Chinese; origin_prometheus label removed; P99 table computed with subqueries instead of recording rules; process_* queries removed; temperature column and chart added; IP column and Name selector hidden (instance is the board name here); the author's host-specific overrides removed.
 
 community-docker.json
   Docker overview, docker-mixin (Grafana Cloud Docker integration)
   https://github.com/grafana/jsonnet-libs/blob/620b8b415f64286bf6ff8fe28590c81549155044/docker-mixin/dashboards_out/docker.json
   Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0 (Copyright (c) 2020 Grafana Labs)
-  Changes: datasources pinned to this Grafana's, import fields removed, "homelab" tag, uid, title and description. Network, disk usage and memory reservation panels removed; CPU stat per board; machine_* read with last_over_time; board selector allows several; Containers table (uptime, restarts) added.
+  Changes: datasources pinned to this Grafana's, import fields removed, "homelab" tag, uid, title and description. Network, disk usage and memory reservation panels removed; machine_* read with last_over_time; CPU stat over the selected boards; container series summed by name; board selector allows several; Containers table (uptime, restarts) added.
 
 community-ssh.json
   SSH Logs (grafana.com 17514)
@@ -63,4 +63,4 @@ community-ssh.json
     NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
     DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
     OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-  Changes: datasources pinned to this Grafana's, import fields removed, "homelab" tag, uid, title and description. Queries read sshd messages from the journal (no syslog prefix); instance label is host; variables replaced by a board selector.
+  Changes: datasources pinned to this Grafana's, import fields removed, "homelab" tag, uid, title and description. Queries read sshd messages from the journal (no syslog prefix); instance label is host; variables replaced by a board selector; totals summed over boards; three stat titles shortened; log tables show time, board, user and IP.

@@ -643,7 +643,7 @@
     ]
    },
    "gridPos": {
-    "h": 11,
+    "h": 8,
     "w": 24,
     "x": 0,
     "y": 1
@@ -653,7 +653,7 @@
     "cellHeight": "sm",
     "footer": {
      "countRows": false,
-     "enablePagination": true,
+     "enablePagination": false,
      "fields": [
       "Value #B",
       "Value #C",
@@ -1019,9 +1019,9 @@
       "include": {
        "names": [
         "Host",
-        "IP",
         "Up (days)",
         "Health",
+        "Temp",
         "Memory",
         "CPU",
         "Load",
@@ -1191,7 +1191,7 @@
     "h": 7,
     "w": 6,
     "x": 0,
-    "y": 12
+    "y": 9
    },
    "id": 200,
    "options": {
@@ -1271,7 +1271,7 @@
      "id": "filterFieldsByName",
      "options": {
       "include": {
-       "pattern": "/^Value #[^A]|^instance$|^nodename$/"
+       "pattern": "/^Value #[^A]|^nodename$/"
       }
      }
     },
@@ -1287,7 +1287,7 @@
        "nodename": 0
       },
       "renameByName": {
-       "Value #B": "P99CPU%",
+       "Value #B": "P99 CPU %",
        "Value #C": "P99 memory %",
        "instance": "IP",
        "name": "",
@@ -1436,7 +1436,7 @@
     "h": 7,
     "w": 6,
     "x": 6,
-    "y": 12
+    "y": 9
    },
    "id": 191,
    "maxDataPoints": 100,
@@ -1651,7 +1651,7 @@
     "h": 7,
     "w": 6,
     "x": 12,
-    "y": 12
+    "y": 9
    },
    "id": 195,
    "maxDataPoints": 100,
@@ -1865,7 +1865,7 @@
     "h": 7,
     "w": 6,
     "x": 18,
-    "y": 12
+    "y": 9
    },
    "id": 197,
    "maxDataPoints": 100,
@@ -1943,7 +1943,7 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 26
+    "y": 23
    },
    "id": 189,
    "panels": [
@@ -2134,7 +2134,7 @@
       "h": 6,
       "w": 8,
       "x": 0,
-      "y": 20
+      "y": 17
      },
      "id": 181,
      "links": [
@@ -2300,7 +2300,7 @@
       "h": 6,
       "w": 4,
       "x": 8,
-      "y": 20
+      "y": 17
      },
      "id": 177,
      "options": {
@@ -2563,7 +2563,7 @@
       "h": 6,
       "w": 4,
       "x": 12,
-      "y": 20
+      "y": 17
      },
      "id": 206,
      "interval": "15s",
@@ -2809,7 +2809,7 @@
       "h": 6,
       "w": 8,
       "x": 16,
-      "y": 20
+      "y": 17
      },
      "id": 183,
      "options": {
@@ -3003,7 +3003,7 @@
       "h": 8,
       "w": 8,
       "x": 0,
-      "y": 26
+      "y": 23
      },
      "id": 207,
      "options": {
@@ -3259,7 +3259,7 @@
       "h": 8,
       "w": 8,
       "x": 8,
-      "y": 26
+      "y": 23
      },
      "id": 156,
      "options": {
@@ -3444,7 +3444,7 @@
       "h": 8,
       "w": 8,
       "x": 16,
-      "y": 26
+      "y": 23
      },
      "id": 174,
      "options": {
@@ -3636,7 +3636,7 @@
       "h": 8,
       "w": 8,
       "x": 0,
-      "y": 34
+      "y": 31
      },
      "id": 13,
      "options": {
@@ -3857,7 +3857,7 @@
       "h": 8,
       "w": 8,
       "x": 8,
-      "y": 34
+      "y": 31
      },
      "id": 202,
      "options": {
@@ -4082,7 +4082,7 @@
       "h": 8,
       "w": 8,
       "x": 16,
-      "y": 34
+      "y": 31
      },
      "hideTimeOverride": false,
      "id": 16,
@@ -4283,7 +4283,7 @@
       "h": 8,
       "w": 6,
       "x": 0,
-      "y": 42
+      "y": 39
      },
      "id": 160,
      "options": {
@@ -4497,7 +4497,7 @@
       "h": 8,
       "w": 6,
       "x": 6,
-      "y": 42
+      "y": 39
      },
      "id": 161,
      "options": {
@@ -4697,7 +4697,7 @@
       "h": 8,
       "w": 6,
       "x": 12,
-      "y": 42
+      "y": 39
      },
      "id": 168,
      "options": {
@@ -5021,7 +5021,7 @@
       "h": 8,
       "w": 6,
       "x": 18,
-      "y": 42
+      "y": 39
      },
      "id": 175,
      "options": {
@@ -5168,7 +5168,7 @@
       "h": 8,
       "w": 16,
       "x": 0,
-      "y": 50
+      "y": 47
      },
      "id": 158,
      "interval": "",
@@ -5459,7 +5459,7 @@
       "h": 8,
       "w": 8,
       "x": 16,
-      "y": 50
+      "y": 47
      },
      "id": 157,
      "options": {
@@ -5527,7 +5527,7 @@
    "description": "Raspberry Pis throttle at 85 °C.",
    "gridPos": {
     "x": 0,
-    "y": 19,
+    "y": 16,
     "w": 24,
     "h": 7
    },
@@ -5605,13 +5605,16 @@
     "type": "query"
    },
    {
-    "current": {},
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    },
     "datasource": {
      "type": "prometheus",
      "uid": "prometheus"
     },
     "definition": "label_values(node_uname_info{ job=~\"$job\"},nodename)",
-    "hide": 0,
+    "hide": 2,
     "includeAll": true,
     "label": "Name",
     "multi": false,
@@ -5641,7 +5644,7 @@
     "definition": "label_values(node_uname_info{ job=~\"$job\", nodename=~\"$name\"},instance)",
     "hide": 0,
     "includeAll": false,
-    "label": "IP",
+    "label": "Board",
     "multi": false,
     "multiFormat": "regex values",
     "name": "instance",

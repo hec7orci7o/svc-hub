@@ -122,12 +122,12 @@
       "uid": "loki"
      },
      "editorMode": "code",
-     "expr": "sum by(host) (count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |=\": session opened for\" | __error__=\"\" [$__interval]))",
+     "expr": "sum (count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |=\": session opened for\" | __error__=\"\" [$__interval]))",
      "queryType": "range",
      "refId": "A"
     }
    ],
-   "title": "Total Opened Connection",
+   "title": "Sessions opened",
    "type": "stat"
   },
   {
@@ -202,13 +202,13 @@
       "uid": "loki"
      },
      "editorMode": "code",
-     "expr": "sum by(host) (count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |~\"^(Failed|Invalid|Connection closed by authenticating user)\" | __error__=\"\" [$__interval]))",
+     "expr": "sum (count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |~\"^(Failed|Invalid|Connection closed by authenticating user)\" | __error__=\"\" [$__interval]))",
      "hide": false,
      "queryType": "range",
      "refId": "A"
     }
    ],
-   "title": "Total Failed Connection",
+   "title": "Failed logins",
    "transformations": [
     {
      "id": "merge",
@@ -305,7 +305,7 @@
      "refId": "B"
     }
    ],
-   "title": "Total Failed - Unique IP",
+   "title": "Failing IPs",
    "transformations": [
     {
      "id": "labelsToFields",
@@ -322,8 +322,6 @@
      "id": "organize",
      "options": {
       "excludeByName": {
-       "178.40.119.51": false,
-       "194.154.240.221": false,
        "label": true
       },
       "indexByName": {},
@@ -403,7 +401,7 @@
       "uid": "loki"
      },
      "editorMode": "code",
-     "expr": "count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} | __error__=\"\" [$__interval])",
+     "expr": "sum(count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} | __error__=\"\" [$__interval]))",
      "queryType": "range",
      "refId": "A"
     }
@@ -479,7 +477,7 @@
       "uid": "loki"
      },
      "editorMode": "code",
-     "expr": "bytes_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} | __error__=\"\" [$__interval])",
+     "expr": "sum(bytes_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} | __error__=\"\" [$__interval]))",
      "queryType": "range",
      "refId": "A"
     }
@@ -982,23 +980,31 @@
      }
     },
     {
+     "id": "filterFieldsByName",
+     "options": {
+      "include": {
+       "names": [
+        "Time",
+        "host",
+        "username",
+        "ip"
+       ]
+      }
+     }
+    },
+    {
      "id": "organize",
      "options": {
-      "excludeByName": {
-       "Line": true,
-       "Time": false,
-       "env": true,
-       "filename": true,
-       "id": true,
-       "job": true,
-       "label": true,
-       "labels": true,
-       "tsNs": true
+      "indexByName": {
+       "Time": 0,
+       "host": 1,
+       "username": 2,
+       "ip": 3
       },
-      "indexByName": {},
       "renameByName": {
-       "label": "",
-       "value": ""
+       "host": "Board",
+       "username": "User",
+       "ip": "IP"
       }
      }
     },
@@ -1118,24 +1124,31 @@
      }
     },
     {
+     "id": "filterFieldsByName",
+     "options": {
+      "include": {
+       "names": [
+        "Time",
+        "host",
+        "username",
+        "ip"
+       ]
+      }
+     }
+    },
+    {
      "id": "organize",
      "options": {
-      "excludeByName": {
-       "Line": true,
-       "env": true,
-       "filename": true,
-       "id": true,
-       "job": true,
-       "labels": true,
-       "tsNs": true
+      "indexByName": {
+       "Time": 0,
+       "host": 1,
+       "username": 2,
+       "ip": 3
       },
-      "indexByName": {},
       "renameByName": {
-       "Time": "",
-       "env": "",
-       "instance": "",
-       "job": "",
-       "tsNs": ""
+       "host": "Board",
+       "username": "User",
+       "ip": "IP"
       }
      }
     },
@@ -1244,24 +1257,31 @@
      }
     },
     {
+     "id": "filterFieldsByName",
+     "options": {
+      "include": {
+       "names": [
+        "Time",
+        "host",
+        "username",
+        "ip"
+       ]
+      }
+     }
+    },
+    {
      "id": "organize",
      "options": {
-      "excludeByName": {
-       "Line": true,
-       "env": true,
-       "filename": true,
-       "id": true,
-       "job": true,
-       "labels": true,
-       "tsNs": true
+      "indexByName": {
+       "Time": 0,
+       "host": 1,
+       "username": 2,
+       "ip": 3
       },
-      "indexByName": {},
       "renameByName": {
-       "Time": "",
-       "env": "",
-       "instance": "",
-       "job": "",
-       "tsNs": ""
+       "host": "Board",
+       "username": "User",
+       "ip": "IP"
       }
      }
     },
@@ -1370,24 +1390,31 @@
      }
     },
     {
+     "id": "filterFieldsByName",
+     "options": {
+      "include": {
+       "names": [
+        "Time",
+        "host",
+        "username",
+        "ip"
+       ]
+      }
+     }
+    },
+    {
      "id": "organize",
      "options": {
-      "excludeByName": {
-       "Line": true,
-       "env": true,
-       "filename": true,
-       "id": true,
-       "job": true,
-       "labels": true,
-       "tsNs": true
+      "indexByName": {
+       "Time": 0,
+       "host": 1,
+       "username": 2,
+       "ip": 3
       },
-      "indexByName": {},
       "renameByName": {
-       "Time": "",
-       "env": "",
-       "instance": "",
-       "job": "",
-       "tsNs": ""
+       "host": "Board",
+       "username": "User",
+       "ip": "IP"
       }
      }
     },
