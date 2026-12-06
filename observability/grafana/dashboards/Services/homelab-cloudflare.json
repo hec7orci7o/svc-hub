@@ -105,7 +105,7 @@
  },
  "panels": [
   {
-   "id": 69,
+   "id": 270,
    "title": "Requests",
    "type": "stat",
    "datasource": {
@@ -181,7 +181,7 @@
    }
   },
   {
-   "id": 70,
+   "id": 271,
    "title": "Bandwidth",
    "type": "stat",
    "datasource": {
@@ -257,7 +257,7 @@
    }
   },
   {
-   "id": 71,
+   "id": 272,
    "title": "Blocked or challenged",
    "type": "stat",
    "datasource": {
@@ -333,7 +333,7 @@
    }
   },
   {
-   "id": 72,
+   "id": 273,
    "title": "Tunnel",
    "type": "stat",
    "datasource": {
@@ -429,7 +429,7 @@
    }
   },
   {
-   "id": 73,
+   "id": 274,
    "title": "WARP DNS queries",
    "type": "stat",
    "datasource": {
@@ -505,7 +505,7 @@
    }
   },
   {
-   "id": 74,
+   "id": 275,
    "title": "Account changes",
    "type": "stat",
    "datasource": {
@@ -572,7 +572,7 @@
    }
   },
   {
-   "id": 75,
+   "id": 276,
    "title": "Requests by host",
    "type": "timeseries",
    "datasource": {
@@ -658,7 +658,7 @@
    }
   },
   {
-   "id": 76,
+   "id": 277,
    "title": "Countries",
    "type": "bargauge",
    "datasource": {
@@ -754,7 +754,7 @@
    }
   },
   {
-   "id": 77,
+   "id": 278,
    "title": "Response status",
    "type": "piechart",
    "datasource": {
@@ -833,7 +833,7 @@
    }
   },
   {
-   "id": 78,
+   "id": 279,
    "title": "Blocked or challenged by",
    "type": "bargauge",
    "datasource": {
@@ -934,7 +934,7 @@
    }
   },
   {
-   "id": 79,
+   "id": 280,
    "title": "WARP DNS queries",
    "type": "timeseries",
    "datasource": {
@@ -1030,7 +1030,7 @@
    }
   },
   {
-   "id": 80,
+   "id": 281,
    "title": "Tunnel connections",
    "type": "table",
    "datasource": {
@@ -1121,7 +1121,7 @@
    }
   },
   {
-   "id": 81,
+   "id": 282,
    "title": "Account changes",
    "type": "table",
    "datasource": {
@@ -1218,7 +1218,7 @@
    }
   },
   {
-   "id": 82,
+   "id": 283,
    "title": "Zero Trust logins",
    "type": "table",
    "datasource": {

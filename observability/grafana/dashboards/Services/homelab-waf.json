@@ -1,7 +1,7 @@
 {
- "uid": "homelab-firewall",
- "title": "UFW firewall",
- "description": "Packets dropped by UFW on each board (multicast excluded).",
+ "uid": "homelab-waf",
+ "title": "CrowdSec WAF",
+ "description": "OWASP CRS and virtual patching in front of trek and opengym.",
  "tags": [
   "homelab"
  ],
@@ -9,10 +9,10 @@
  "schemaVersion": 41,
  "version": 1,
  "time": {
-  "from": "now-24h",
+  "from": "now-7d",
   "to": "now"
  },
- "refresh": "1m",
+ "refresh": "5m",
  "editable": false,
  "graphTooltip": 1,
  "links": [
@@ -30,38 +30,12 @@
   }
  ],
  "templating": {
-  "list": [
-   {
-    "name": "host",
-    "label": "Board",
-    "type": "query",
-    "datasource": {
-     "type": "loki",
-     "uid": "loki"
-    },
-    "query": {
-     "label": "host",
-     "stream": "",
-     "type": 1,
-     "refId": "LokiVariableQueryEditor-VariableQuery"
-    },
-    "definition": "host",
-    "multi": true,
-    "includeAll": true,
-    "allValue": ".+",
-    "current": {
-     "text": "All",
-     "value": "$__all"
-    },
-    "refresh": 2,
-    "sort": 1
-   }
-  ]
+  "list": []
  },
  "panels": [
   {
-   "id": 44,
-   "title": "Blocked packets",
+   "id": 63,
+   "title": "Blocked requests",
    "type": "stat",
    "datasource": {
     "type": "loki",
@@ -81,7 +55,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "sum(count_over_time({job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` [$__range]))",
+     "expr": "sum(count_over_time({job=\"journal\", ident=\"crowdsec\"} |= \"alert :\" [$__range]))",
      "queryType": "instant"
     }
    ],
@@ -109,8 +83,12 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#B877D9",
+        "color": "#73BF69",
         "value": null
+       },
+       {
+        "color": "#F2495C",
+        "value": 1
        }
       ]
      }
@@ -119,8 +97,8 @@
    }
   },
   {
-   "id": 45,
-   "title": "Sources",
+   "id": 64,
+   "title": "Attacking IPs",
    "type": "stat",
    "datasource": {
     "type": "loki",
@@ -140,7 +118,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "count(sum by (src) (count_over_time({job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` | regexp `IN=(?P<in>\\S*) .*SRC=(?P<src>\\S+) DST=(?P<dst>\\S+).*PROTO=(?P<proto>\\S+)( SPT=\\S+ DPT=(?P<dpt>\\d+))?` [$__range])))",
+     "expr": "count(sum by (ip) (count_over_time({job=\"journal\", ident=\"crowdsec\"} |= \"alert :\" | regexp `alert : (?:anomaly score block: )?(?P<attack>[^:,]+).* by ip (?P<ip>\\S+)` [$__range])))",
      "queryType": "instant"
     }
    ],
@@ -168,8 +146,12 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#B877D9",
+        "color": "#73BF69",
         "value": null
+       },
+       {
+        "color": "#F2495C",
+        "value": 1
        }
       ]
      }
@@ -178,8 +160,8 @@
    }
   },
   {
-   "id": 46,
-   "title": "Ports targeted",
+   "id": 65,
+   "title": "Blocked, last hour",
    "type": "stat",
    "datasource": {
     "type": "loki",
@@ -199,7 +181,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "count(sum by (dpt) (count_over_time({job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` | regexp `IN=(?P<in>\\S*) .*SRC=(?P<src>\\S+) DST=(?P<dst>\\S+).*PROTO=(?P<proto>\\S+)( SPT=\\S+ DPT=(?P<dpt>\\d+))?` | dpt != \"\" [$__range])))",
+     "expr": "sum(count_over_time({job=\"journal\", ident=\"crowdsec\"} |= \"alert :\" [1h]))",
      "queryType": "instant"
     }
    ],
@@ -227,8 +209,12 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#B877D9",
+        "color": "#73BF69",
         "value": null
+       },
+       {
+        "color": "#F2495C",
+        "value": 1
        }
       ]
      }
@@ -237,8 +223,8 @@
    }
   },
   {
-   "id": 47,
-   "title": "Blocked packets by board",
+   "id": 66,
+   "title": "Blocked requests",
    "type": "timeseries",
    "datasource": {
     "type": "loki",
@@ -258,9 +244,9 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "sum by (host)(count_over_time({job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` [$__auto]))",
+     "expr": "sum by (attack)(count_over_time({job=\"journal\", ident=\"crowdsec\"} |= \"alert :\" | regexp `alert : (?:anomaly score block: )?(?P<attack>[^:,]+).* by ip (?P<ip>\\S+)` [$__auto]))",
      "queryType": "range",
-     "legendFormat": "{{host}}"
+     "legendFormat": "{{attack}}"
     }
    ],
    "options": {
@@ -296,8 +282,8 @@
    }
   },
   {
-   "id": 48,
-   "title": "Sources",
+   "id": 67,
+   "title": "Attack types",
    "type": "bargauge",
    "datasource": {
     "type": "loki",
@@ -307,8 +293,8 @@
    "gridPos": {
     "x": 0,
     "y": 12,
-    "w": 8,
-    "h": 10
+    "w": 12,
+    "h": 9
    },
    "targets": [
     {
@@ -317,9 +303,9 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "topk(10, sum by (src) (count_over_time({job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` | regexp `IN=(?P<in>\\S*) .*SRC=(?P<src>\\S+) DST=(?P<dst>\\S+).*PROTO=(?P<proto>\\S+)( SPT=\\S+ DPT=(?P<dpt>\\d+))?` [$__range])))",
+     "expr": "topk(10, sum by (attack) (count_over_time({job=\"journal\", ident=\"crowdsec\"} |= \"alert :\" | regexp `alert : (?:anomaly score block: )?(?P<attack>[^:,]+).* by ip (?P<ip>\\S+)` [$__range])))",
      "queryType": "instant",
-     "legendFormat": "{{src}}"
+     "legendFormat": "{{attack}}"
     }
    ],
    "options": {
@@ -358,95 +344,7 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "displayName": "${__data.fields.src}",
-     "unit": "short",
-     "min": 0,
-     "noValue": "None",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "#B877D9"
-     }
-    },
-    "overrides": [
-     {
-      "matcher": {
-       "id": "byType",
-       "options": "string"
-      },
-      "properties": [
-       {
-        "id": "unit",
-        "value": "string"
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": 49,
-   "title": "Target ports",
-   "type": "bargauge",
-   "datasource": {
-    "type": "loki",
-    "uid": "loki"
-   },
-   "description": "",
-   "gridPos": {
-    "x": 8,
-    "y": 12,
-    "w": 8,
-    "h": 10
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "loki",
-      "uid": "loki"
-     },
-     "expr": "topk(10, sum by (dpt, proto) (count_over_time({job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` | regexp `IN=(?P<in>\\S*) .*SRC=(?P<src>\\S+) DST=(?P<dst>\\S+).*PROTO=(?P<proto>\\S+)( SPT=\\S+ DPT=(?P<dpt>\\d+))?` | dpt != \"\" [$__range])))",
-     "queryType": "instant",
-     "legendFormat": "{{dpt}}/{{proto}}"
-    }
-   ],
-   "options": {
-    "orientation": "horizontal",
-    "displayMode": "gradient",
-    "valueMode": "color",
-    "namePlacement": "left",
-    "showUnfilled": true,
-    "sizing": "manual",
-    "minVizHeight": 18,
-    "maxVizHeight": 24,
-    "text": {
-     "titleSize": 12,
-     "valueSize": 14
-    },
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ],
-     "fields": "",
-     "values": true
-    }
-   },
-   "transformations": [
-    {
-     "id": "sortBy",
-     "options": {
-      "sort": [
-       {
-        "field": "Value #A",
-        "desc": true
-       }
-      ]
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "displayName": "${__data.fields.dpt}/${__data.fields.proto}",
+     "displayName": "${__data.fields.attack}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -472,8 +370,8 @@
    }
   },
   {
-   "id": 50,
-   "title": "Source to board",
+   "id": 68,
+   "title": "Attacking IPs",
    "type": "bargauge",
    "datasource": {
     "type": "loki",
@@ -481,10 +379,10 @@
    },
    "description": "",
    "gridPos": {
-    "x": 16,
+    "x": 12,
     "y": 12,
-    "w": 8,
-    "h": 10
+    "w": 12,
+    "h": 9
    },
    "targets": [
     {
@@ -493,9 +391,9 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "topk(10, sum by (src, host) (count_over_time({job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` | regexp `IN=(?P<in>\\S*) .*SRC=(?P<src>\\S+) DST=(?P<dst>\\S+).*PROTO=(?P<proto>\\S+)( SPT=\\S+ DPT=(?P<dpt>\\d+))?` [$__range])))",
+     "expr": "topk(10, sum by (ip) (count_over_time({job=\"journal\", ident=\"crowdsec\"} |= \"alert :\" | regexp `alert : (?:anomaly score block: )?(?P<attack>[^:,]+).* by ip (?P<ip>\\S+)` [$__range])))",
      "queryType": "instant",
-     "legendFormat": "{{src}} to {{host}}"
+     "legendFormat": "{{ip}}"
     }
    ],
    "options": {
@@ -534,12 +432,13 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "displayName": "${__data.fields.src} to ${__data.fields.host}",
+     "displayName": "${__data.fields.ip}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
      "color": {
-      "mode": "continuous-BlYlRd"
+      "mode": "fixed",
+      "fixedColor": "#F2495C"
      }
     },
     "overrides": [
@@ -559,8 +458,8 @@
    }
   },
   {
-   "id": 51,
-   "title": "Blocked packets",
+   "id": 69,
+   "title": "Blocks",
    "type": "logs",
    "datasource": {
     "type": "loki",
@@ -569,7 +468,7 @@
    "description": "",
    "gridPos": {
     "x": 0,
-    "y": 22,
+    "y": 21,
     "w": 24,
     "h": 10
    },
@@ -580,7 +479,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "{job=\"journal\", host=~\"$host\", ident=\"kernel\"} |= \"UFW BLOCK\" !~ `DST=(224\\.|239\\.|255\\.255|ff0)` | regexp `IN=(?P<in>\\S*) .*SRC=(?P<src>\\S+) DST=(?P<dst>\\S+).*PROTO=(?P<proto>\\S+)( SPT=\\S+ DPT=(?P<dpt>\\d+))?` | line_format `{{.host}}  {{.src}} to {{.dst}}:{{.dpt}} {{.proto}}`",
+     "expr": "{job=\"journal\", ident=\"crowdsec\"} |= \"alert :\" | regexp `alert : (?:anomaly score block: )?(?P<attack>[^:,]+).* by ip (?P<ip>\\S+)` | line_format `{{.attack}}  from {{.ip}}`",
      "queryType": "range"
     }
    ],

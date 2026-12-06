@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generates one Grafana dashboard per tool (JSON in dashboards/). Edit here, run, commit the JSON.
+"""Generates every Grafana dashboard (JSON in dashboards/<folder>/). Edit here, run, commit the JSON.
    python3 observability/grafana/gen-dashboards.py [dump]   # 'dump' prints every query as "ds<TAB>expr"
-Community dashboards (dashboards/community-*.json) are copied as-is, not generated here.
+Machines and Traefik reuse panels of community dashboards: community.py writes those to community/.
 LogQL regexes use backtick strings so no escaping is needed."""
 import json, os, re, sys
 
@@ -193,8 +193,9 @@ HOST_PROM = var("host", "Board", PROM, "label_values(node_uname_info, host)")
 HOST_LOKI = var("host", "Board", LOKI, "host")
 
 ALL = []
-def dashboard(uid, title, panels, variables=(), time="now-24h", desc="", links=(), refresh="1m"):
-    ALL.append({"uid": uid, "title": title, "description": desc, "tags": ["homelab"], "timezone": "browser", "schemaVersion": 41,
+def dashboard(uid, title, panels, variables=(), time="now-24h", desc="", links=(), refresh="1m", folder="Services", schema=41):
+    # schema: the oldest schemaVersion among reused community panels, so Grafana migrates them on load.
+    ALL.append({"folder": folder, "uid": uid, "title": title, "description": desc, "tags": ["homelab"], "timezone": "browser", "schemaVersion": schema,
                 "version": 1, "time": {"from": time, "to": "now"}, "refresh": refresh, "editable": False, "graphTooltip": 1,
                 "links": [{"title": "Dashboards", "type": "dashboards", "tags": ["homelab"], "asDropdown": True, "includeVars": False,
                            "keepTime": True, "icon": "external link", "targetBlank": False}] +
@@ -206,35 +207,151 @@ def cnt(sel, by=None, rng="$__auto"):
 
 H = 'host=~"$host"'
 
-# ----------------------------------------------------------------------------------------- Services
-UP = 'probe_success{check="up"}'
-p, y = [], 0
-p += [
-    stat("Services up", 0, y, 4, P(f'sum({UP})', instant=True), GREEN),
-    stat("Services down", 4, y, 4, P(f'count({UP} == 0) or vector(0)', instant=True), GREEN, bad=1),
-    stat("Published online", 8, y, 4, P('sum(probe_success{check="public-dns"})', instant=True), GREEN, bad=1,
-         desc="Hostnames that resolve in public DNS (1.1.1.1). Router port forwards can't be seen from inside the LAN."),
-    stat("Slowest response", 12, y, 4, P('max(probe_duration_seconds{check="up"})', instant=True), GREEN, "s", warn=1, bad=3, decimals=2),
-    stat("Uptime, 7 days", 16, y, 4, P(f'avg(avg_over_time({UP}[7d]))', instant=True), GREEN, "percentunit", warn=0.999, bad=0.99,
-         invert=True, decimals=2),
-    stat("Certificate expires in", 20, y, 4, P('min(traefik_tls_certs_not_after) - time()', instant=True), GREEN, "s",
-         warn=21 * 86400, bad=7 * 86400, invert=True),
-]
-y += 4
-p.append(table("Services", 0, y, 24, 11, [
-    ("Status", f'max by (service) ({UP})', "none", COLOR_TEXT, None, UPDOWN),
-    ("Response time", 'max by (service) (probe_duration_seconds{check="up"})', "s", COLOR_TEXT, steps(GREEN, 3, 1), None),
-    ("Uptime, 24 h", f'avg by (service) (avg_over_time({UP}[24h]))', "percentunit", COLOR_TEXT, steps(GREEN, 0.99, 0.999, invert=True), None),
-    ("Exposure", 'max by (service) (probe_success{check="public-dns"})', "none", COLOR_TEXT, None, PUBLIC),
-], "service", sort=("service", False)))
-y += 11
-p.append(timeline("Availability", 0, y, 24, 9, P(f'max by (service) ({UP})', "{{service}}")))
-y += 9
-p.append(series("Response time", 0, y, 24, 9, [P('max by (service) (probe_duration_seconds{check="up"})', "{{service}}")], "s",
-                legend_right=True))
-dashboard("homelab-services", "Services", p, desc="Every web UI checked once a minute through Traefik, plus Minecraft and DNS.")
+# Reusing panels of community dashboards (community/*.json, made by community.py).
+SRC = os.path.join(os.path.dirname(OUT), "community")
 
-# Raspberry Pis and Docker: community-boards.json and community-docker.json (community.py).
+def src(name):
+    with open(os.path.join(SRC, f"community-{name}.json")) as fh:
+        return json.load(fh)
+
+def subst(o, pairs):
+    """Replace substrings in every string of a JSON value."""
+    if isinstance(o, dict): return {k: subst(v, pairs) for k, v in o.items()}
+    if isinstance(o, list): return [subst(v, pairs) for v in o]
+    if isinstance(o, str):
+        for a, b in pairs: o = o.replace(a, b)
+    return o
+
+def reid(ps):
+    """Fresh ids (panel ids must be unique in a dashboard)."""
+    for p in ps:
+        p["id"] = nid()
+        reid(p.get("panels", []))
+    return ps
+
+def place(ps, y):
+    """Move a block of panels so it starts at y, keeping its layout. Returns the first free y after it."""
+    top = min(p["gridPos"]["y"] for p in ps)
+    for p in ps: p["gridPos"]["y"] += y - top
+    return max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in ps)
+
+def section(title, ps, y, collapsed=False):
+    """A row followed by its panels (inside it when collapsed). Returns (panels, next free y)."""
+    r = {"id": nid(), "type": "row", "title": title, "collapsed": collapsed, "gridPos": {"x": 0, "y": y, "w": 24, "h": 1}, "panels": []}
+    end = place(ps, y + 1)
+    if collapsed:
+        r["panels"] = ps
+        return [r], y + 1
+    return [r] + ps, end
+
+def alerts(title, x, y, w, h):
+    return {"id": nid(), "type": "alertlist", "title": title, "gridPos": {"x": x, "y": y, "w": w, "h": h},
+            "options": {"viewMode": "list", "groupMode": "default", "groupBy": [], "maxItems": 20, "sortOrder": 1,
+                        "dashboardAlerts": False, "alertName": "", "alertInstanceLabelFilter": "", "folder": None,
+                        "stateFilter": {"firing": True, "pending": True, "noData": True, "error": True, "normal": False},
+                        "showInstances": True}}
+
+# ----------------------------------------------------------------------------------------- Services
+# Every service at a glance, then the one picked in Service in depth: checks, Traefik traffic, containers and
+# logs. Each service check carries its compose project and Traefik router (alloy/hermes.alloy), which join them.
+UP = 'probe_success{check="up"}'
+SV = 'service="$service"'
+RT = 'service="$router"'
+CP = 'container_label_com_docker_compose_project="$project", name!=""'
+REQ_S = f'traefik_service_requests_total{{{RT}}}'
+TJS = '{job="traefik"} | json | ServiceName = "$router"'
+p = [
+    stat("Services up", 0, 1, 4, P(f'sum({UP})', instant=True), GREEN),
+    stat("Services down", 4, 1, 4, P(f'count({UP} == 0) or vector(0)', instant=True), GREEN, bad=1),
+    stat("Published online", 8, 1, 4, P('sum(probe_success{check="public-dns"})', instant=True), GREEN, bad=1,
+         desc="Hostnames that resolve in public DNS (1.1.1.1). Router port forwards can't be seen from inside the LAN."),
+    stat("Slowest response", 12, 1, 4, P('max(probe_duration_seconds{check="up"})', instant=True), GREEN, "s", warn=1, bad=3, decimals=2),
+    stat("Uptime, 7 days", 16, 1, 4, P(f'avg(avg_over_time({UP}[7d]))', instant=True), GREEN, "percentunit", warn=0.999, bad=0.99,
+         invert=True, decimals=2),
+    stat("Certificate expires in", 20, 1, 4, P('min(traefik_tls_certs_not_after) - time()', instant=True), GREEN, "s",
+         warn=21 * 86400, bad=7 * 86400, invert=True),
+    alerts("Firing alerts", 0, 5, 8, 12),
+]
+svc = table("Services", 8, 5, 16, 12, [
+    ("Status", f'max by (service, project) ({UP})', "none", COLOR_TEXT, None, UPDOWN),
+    ("Response time", 'max by (service, project) (probe_duration_seconds{check="up"})', "s", COLOR_TEXT, steps(GREEN, 3, 1), None),
+    ("Uptime, 24 h", f'avg by (service, project) (avg_over_time({UP}[24h]))', "percentunit", COLOR_TEXT, steps(GREEN, 0.99, 0.999, invert=True), None),
+    ("Exposure", 'max by (service, project) (probe_success{check="public-dns"})', "none", COLOR_TEXT, None, PUBLIC),
+], "service", sort=("Service", False), extra_keys=("project",))
+svc["transformations"][1]["options"]["renameByName"]["service"] = "Service"
+svc["fieldConfig"]["overrides"] += [
+    {"matcher": {"id": "byName", "options": "project"}, "properties": [{"id": "custom.hidden", "value": True}]},
+    {"matcher": {"id": "byName", "options": "Service"}, "properties": [{"id": "links", "value": [
+        {"title": "Show ${__value.text}", "url": "/d/homelab-services?var-project=${__data.fields.project}&${__url_time_range}"}]}]}]
+p += [svc, timeline("Availability", 0, 17, 24, 8, P(f'max by (service) ({UP})', "{{service}}"))]
+panels_s, y = section("All services", p, 0)
+
+one = [
+    stat("Status", 0, 0, 3, P(f'max(probe_success{{{SV}, check="up"}})', instant=True), GREEN),
+    stat("Response time", 3, 0, 3, P(f'max(probe_duration_seconds{{{SV}, check="up"}})', instant=True), GREEN, "s", warn=1, bad=3, decimals=2),
+    stat("Uptime, 7 days", 6, 0, 3, P(f'avg(avg_over_time(probe_success{{{SV}, check="up"}}[7d]))', instant=True), GREEN, "percentunit",
+         warn=0.999, bad=0.99, invert=True, decimals=2),
+    stat("Exposure", 9, 0, 3, P(f'max(probe_success{{{SV}, check="public-dns"}})', instant=True), GREEN),
+    stat("Requests per second", 12, 0, 3, P(f'sum(rate({REQ_S}[5m]))', instant=True), BLUE, "reqps", decimals=2),
+    stat("Error rate (5xx)", 15, 0, 3, P(f'sum(rate(traefik_service_requests_total{{code=~"5..", {RT}}}[$__range])) / sum(rate({REQ_S}[$__range]))',
+                                        instant=True), GREEN, "percentunit", warn=0.01, bad=0.05, decimals=2),
+    stat("p95 latency", 18, 0, 3, P(f'histogram_quantile(0.95, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{{{RT}}}[$__range])))',
+                                   instant=True), GREEN, "s", warn=0.5, bad=2, decimals=2),
+    stat("Container restarts", 21, 0, 3, P(f'sum(changes(container_start_time_seconds{{{CP}}}[$__range]))', instant=True), GREEN, warn=1),
+]
+for i, maps in ((0, UPDOWN), (3, PUBLIC)):
+    one[i]["fieldConfig"]["defaults"].update(mappings=maps, noValue="None")
+one[0]["fieldConfig"]["defaults"]["thresholds"]["steps"] = [{"color": RED, "value": None}, {"color": GREEN, "value": 1}]
+one[3]["fieldConfig"]["defaults"]["thresholds"]["steps"] = [{"color": GREEN, "value": None}, {"color": RED, "value": 1}]
+for q in one[4:7]:  # services outside Traefik (Minecraft) have no traffic numbers
+    q["fieldConfig"]["defaults"]["noValue"] = "None"
+one += [
+    timeline("Availability", 0, 4, 24, 3, P(f'max(probe_success{{{SV}, check="up"}})', "$service")),
+    series("Response time", 0, 7, 12, 8, [P(f'max(probe_duration_seconds{{{SV}, check="up"}})', "Check")], "s",
+           desc="Time for the check through Traefik, as a browser would see it."),
+    series("Requests by status code", 12, 7, 12, 8, [P(f'sum by (code) (rate({REQ_S}[$__rate_interval]))', "{{code}}")], "reqps",
+           draw="bars", stack=True),
+    series("Latency", 0, 15, 12, 8, [P(f'histogram_quantile({q}, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{{{RT}}}[$__rate_interval])))',
+                                       f"p{int(q * 100)}") for q in (0.5, 0.95, 0.99)], "s"),
+    series("CPU by container", 12, 15, 12, 8, [P(f'sum by (name) (rate(container_cpu_usage_seconds_total{{{CP}}}[$__rate_interval]))', "{{name}}")],
+           "percentunit", desc="1 = one full core."),
+    series("Memory by container", 0, 23, 12, 8, [P(f'sum by (name) (container_memory_working_set_bytes{{{CP}}})', "{{name}}")], "bytes"),
+]
+ctr = table("Containers", 12, 23, 12, 8, [
+    ("Up for", f'max by (name, instance) (time() - container_start_time_seconds{{{CP}}})', "s", COLOR_TEXT, None, None),
+    ("Restarts, 24 h", f'max by (name, instance) (changes(container_start_time_seconds{{{CP}}}[24h]))', "short", COLOR_TEXT, steps(GREEN, 3, 1), None),
+    ("Memory", f'sum by (name, instance) (container_memory_working_set_bytes{{{CP}}})', "bytes", COLOR_TEXT, None, None),
+], "name", sort=("Memory", True), extra_keys=("instance",))
+ctr["transformations"][1]["options"]["renameByName"].update(name="Container", instance="Board")
+ctr["fieldConfig"]["overrides"].append({"matcher": {"id": "byName", "options": "Board"}, "properties": [{"id": "links", "value": [
+    {"title": "Show ${__value.text}", "url": "/d/homelab-boards?var-instance=${__value.raw}&${__url_time_range}"}]}]})
+one += [
+    ctr,
+    logs("Container logs", 0, 31, 24, 14, [L('{job="docker", project="$project"} |~ `(?i)$search`')]),
+    logs("Failed requests", 0, 45, 12, 10, [L(f'{TJS} | DownstreamStatus >= 400 | line_format `{{{{.DownstreamStatus}}}} {{{{.RequestMethod}}}} {{{{.RequestPath}}}} from {{{{.ClientHost}}}}`')]),
+    top("Most requested paths", 12, 45, 12, 10, L(f'topk(10, sum by (RequestPath) (count_over_time({TJS} [$__range])))', "{{RequestPath}}", instant=True), TEAL),
+]
+ps, y = section("${project:text}", one, y)
+panels_s += ps
+
+def hidden(name, query):
+    v = var(name, name, PROM, query)
+    v.update(hide=2, multi=False, includeAll=False, current={})
+    return v
+svars = [
+    {"name": "project", "label": "Service", "type": "query", "datasource": PROM, "refresh": 2, "sort": 1, "multi": False, "includeAll": False,
+     "definition": 'query_result(max by (service, project) (probe_success{check="up", service!="DNS"}))',
+     "query": {"qryType": 3, "query": 'query_result(max by (service, project) (probe_success{check="up", service!="DNS"}))',
+               "refId": "PrometheusVariableQueryEditor-VariableQuery"},
+     "regex": '/project="(?<value>[^"]*)",service="(?<text>[^"]*)"/', "current": {}},
+    hidden("service", 'label_values(probe_success{check="up", project="$project", service!="DNS"}, service)'),
+    hidden("router", 'label_values(probe_success{check="up", project="$project"}, router)'),
+    hidden("board", 'label_values(container_last_seen{container_label_com_docker_compose_project="$project"}, instance)'),
+    {"name": "search", "label": "Search logs", "type": "textbox", "query": "", "current": {"text": "", "value": ""}, "hide": 0},
+]
+dashboard("homelab-services", "Services", panels_s, svars, folder="Overview",
+          links=[("Board", "/d/homelab-boards?var-instance=${board}"), ("Traefik", "/d/homelab-traefik?var-service=${router}")],
+          desc="Every service at a glance, then the one picked in Service in depth: checks, Traefik traffic, containers and logs.")
 
 # ----------------------------------------------------------------------------------------- Traefik
 S = 'service=~"$service"'
@@ -281,8 +398,22 @@ p += [
                                              "{{RequestPath}}", instant=True), ORANGE),
     top("Busiest services", 16, y, 8, 9, P(f'topk(10, sum by (service) (increase({REQ}[$__range])))', "{{service}}", instant=True), TEAL),
 ]
-dashboard("homelab-traefik", "Traefik", p, [var("service", "Service", PROM, "label_values(traefik_service_requests_total, service)")],
-          time="now-6h", links=[("Traefik metrics", "/d/n5bu_kv45")])
+y += 9
+# The official Traefik dashboard (community/community-traefik.json), its sections collapsed under these panels.
+# Its service variable is the same as this one's.
+TR = src("traefik")
+p = section("Requests", p, 0)[0]
+y = max(q["gridPos"]["y"] + q["gridPos"]["h"] for q in p)
+general = [q for q in TR["panels"] if q["type"] != "row"]
+ps, y = section("Entrypoints and services", reid(general), y, collapsed=True)
+p += ps
+for r in [r for r in TR["panels"] if r["type"] == "row" and r.get("panels")]:
+    ps, y = section({"HTTP Details": "HTTP details"}.get(r["title"], r["title"]), reid(r["panels"]), y, collapsed=True)
+    p += ps
+tvars = [var("service", "Service", PROM, "label_values(traefik_service_requests_total, service)")] + \
+        [v for v in TR["templating"]["list"] if v["name"] != "service"]
+dashboard("homelab-traefik", "Traefik", p, tvars, time="now-6h", schema=37,
+          desc="Requests, errors, latency and traces per service, from Traefik's metrics, access log and traces.")
 
 # ----------------------------------------------------------------------------------------- CrowdSec WAF
 WAF = '{job="journal", ident="crowdsec"} |= "alert :"'
@@ -340,64 +471,128 @@ p += [
 ]
 dashboard("homelab-dns", "AdGuard Home", p, time="now-24h", desc="DNS queries from AdGuard Home's query log.")
 
-# SSH: community-ssh.json (community.py). sudo is in System changes.
-
+# ----------------------------------------------------------------------------------------- Machines
+# One dashboard for every board: the fleet first, then the board picked in Board, in depth. Built from the
+# community dashboards in community/ (made by community.py, licenses in dashboards/NOTICE) plus the
+# journal, auditd and UFW rows generated here. Alloy sets instance = host on every board.
+M = 'host=~"$instance"'
 J = '{job="journal", %s, ident="%s"}'
-# ----------------------------------------------------------------------------------------- UFW firewall
-FW = (J % (H, "kernel")) + r' |= "UFW BLOCK" !~ `DST=(224\.|239\.|255\.255|ff0)`'
+FW = (J % (M, "kernel")) + r' |= "UFW BLOCK" !~ `DST=(224\.|239\.|255\.255|ff0)`'
 RX_FW = r'| regexp `IN=(?P<in>\S*) .*SRC=(?P<src>\S+) DST=(?P<dst>\S+).*PROTO=(?P<proto>\S+)( SPT=\S+ DPT=(?P<dpt>\d+))?`'
-p, y = [], 0
-p += [
-    stat("Blocked packets", 0, y, 8, L(cnt(FW, rng="$__range"), instant=True), PURPLE),
-    stat("Sources", 8, y, 8, L(f'count(sum by (src) (count_over_time({FW} {RX_FW} [$__range])))', instant=True), PURPLE),
-    stat("Ports targeted", 16, y, 8, L(f'count(sum by (dpt) (count_over_time({FW} {RX_FW} | dpt != "" [$__range])))', instant=True), PURPLE),
-]
-y += 4
-p.append(series("Blocked packets by board", 0, y, 24, 8, [L(cnt(FW, "host"), "{{host}}")], draw="bars", stack=True))
-y += 8
-p += [
-    top("Sources", 0, y, 8, 10, L(f'topk(10, sum by (src) (count_over_time({FW} {RX_FW} [$__range])))', "{{src}}", instant=True), PURPLE),
-    top("Target ports", 8, y, 8, 10, L(f'topk(10, sum by (dpt, proto) (count_over_time({FW} {RX_FW} | dpt != "" [$__range])))', "{{dpt}}/{{proto}}", instant=True), ORANGE),
-    top("Source to board", 16, y, 8, 10, L(f'topk(10, sum by (src, host) (count_over_time({FW} {RX_FW} [$__range])))', "{{src}} to {{host}}", instant=True), "heat"),
-]
-y += 10
-p.append(logs("Blocked packets", 0, y, 24, 10, [L(f'{FW} {RX_FW} | line_format `{{{{.host}}}}  {{{{.src}}}} to {{{{.dst}}}}:{{{{.dpt}}}} {{{{.proto}}}}`')]))
-dashboard("homelab-firewall", "UFW firewall", p, [HOST_LOKI], desc="Packets dropped by UFW on each board (multicast excluded).")
-
-# ----------------------------------------------------------------------------------------- System changes (auditd, apt, systemd)
-CHG = '{job="audit", %s} |= "type=SYSCALL" |~ `key="(identity|sudoers|sshd)"`' % H
-LOCK = '{job="audit", %s} |~ `type=(ANOM_LOGIN_FAILURES|RESP_ACCT_LOCK)`' % H
-PKG = r'{job="dpkg", %s} |~ `^\S+ \S+ (install|upgrade|remove|purge) `' % H
-SYSERR = '{job="journal", %s, ident=~"systemd|kernel"} |~ `(Failed with result|Out of memory: Killed process|segfault at|Kernel panic)`' % H
+CHG = '{job="audit", %s} |= "type=SYSCALL" |~ `key="(identity|sudoers|sshd)"`' % M
+LOCK = '{job="audit", %s} |~ `type=(ANOM_LOGIN_FAILURES|RESP_ACCT_LOCK)`' % M
+PKG = r'{job="dpkg", %s} |~ `^\S+ \S+ (install|upgrade|remove|purge) `' % M
+SYSERR = '{job="journal", %s, ident=~"systemd|kernel"} |~ `(Failed with result|Out of memory: Killed process|segfault at|Kernel panic)`' % M
 RX_CHG = r'| regexp `key="(?P<key>[^"]+)"` | regexp `exe="(?P<exe>[^"]+)"`'
 RX_PKG = r'| regexp `^\S+ \S+ (?P<action>\S+) (?P<pkg>\S+) (?P<old>\S+) (?P<new>\S+)`'
-p, y = [], 0
-p += [
-    stat("Critical file changes", 0, y, 6, L(cnt(CHG, rng="$__range"), instant=True), YELLOW,
-         desc="Writes to passwd, shadow, group, sudoers or sshd config (auditd)."),
-    stat("Package changes", 6, y, 6, L(cnt(PKG, rng="$__range"), instant=True), BLUE),
-    stat("Service failures and OOM", 12, y, 6, L(cnt(SYSERR, rng="$__range"), instant=True), GREEN, bad=1),
-    stat("Account lockouts", 18, y, 6, L(cnt(LOCK, rng="$__range"), instant=True), GREEN, bad=1),
-]
-y += 4
-p.append(series("Changes", 0, y, 24, 8, [L(cnt(CHG), "Critical files"), L(cnt(PKG), "Packages"), L(cnt(SYSERR), "Failures")],
-                draw="bars", stack=True, colors={"Critical files": YELLOW, "Packages": BLUE, "Failures": RED}))
-y += 8
-p += [
-    logs("Critical file changes", 0, y, 12, 11, [L(f'{CHG} {RX_CHG} | line_format `{{{{.host}}}}  {{{{.key}}}} by {{{{.exe}}}}`')]),
-    logs("Package changes", 12, y, 12, 11, [L(f'{PKG} {RX_PKG} | line_format `{{{{.host}}}}  {{{{.action}}}} {{{{.pkg}}}}{{{{if ne .new "<none>"}}}} {{{{.new}}}}{{{{end}}}}`')]),
-]
-y += 11
-p.append(logs("Service failures and OOM", 0, y, 24, 9, [L(SYSERR)]))
-y += 9
-SUDO = '{job="journal", %s, ident="sudo"} |= "COMMAND="' % H
+SUDO = (J % (M, "sudo")) + ' |= "COMMAND="'
 RX_SUDO = r'| regexp `^(?P<user>\S+) :.*USER=(?P<as>\S+) ; COMMAND=(?P<cmd>\S+)(?P<args>.*)$`'
-p += [
-    top("sudo programs", 0, y, 8, 10, L(f'topk(10, sum by (cmd) (count_over_time({SUDO} {RX_SUDO} | cmd != "" [$__range])))', "{{cmd}}", instant=True), BLUE),
-    logs("sudo commands", 8, y, 16, 10, [L(f'{SUDO} {RX_SUDO} | line_format `{{{{.host}}}}  {{{{.user}}}} as {{{{.as}}}}: {{{{.cmd}}}}{{{{.args}}}}`')]),
+SSH_FAILED = (J % (M, "sshd-session")) + ' |~ `^(Failed|Invalid user)`'
+JERR = '{job="journal", %s, level=~"warning|err.*|crit|alert|emerg"}' % M
+RESTARTS = 'changes(container_start_time_seconds{instance=~"$instance", name!=""}[$__range])'
+
+B, D, SSH, NODE = src("boards"), src("docker"), src("ssh"), src("node-exporter-full")
+
+# Fleet: every board, whatever Board says. Host cells open that board.
+tbl, p99, load, mem, disk = [p for p in B["panels"] if p["type"] != "row" and p["gridPos"]["y"] < 17]
+temp = next(p for p in B["panels"] if p.get("title") == "Temperature")
+host = next(o for o in tbl["fieldConfig"]["overrides"] if o["matcher"]["options"] == "Host")
+host["properties"].append({"id": "links", "value": [{"title": "Show ${__value.text}",
+                                                       "url": "/d/homelab-boards?var-instance=${__value.raw}&${__url_time_range}"}]})
+restarts = table("Restarted containers, 24 h", 8, 9, 8, 8, [
+    ("Restarts", 'max by (name, instance) (changes(container_start_time_seconds{name!=""}[24h])) > 0', "short",
+     COLOR_TEXT, steps(ORANGE, 3), None)], "name", sort=("Restarts", True), extra_keys=("instance",))
+restarts["transformations"][1]["options"]["renameByName"].update(name="Container", instance="Board")
+for pn, (x, y, w, h) in ((tbl, (0, 1, 24, 8)), (p99, (16, 9, 8, 8)), (load, (0, 17, 8, 8)), (mem, (8, 17, 8, 8)),
+                         (disk, (16, 17, 8, 8)), (temp, (0, 25, 24, 7))):
+    pn["gridPos"] = {"x": x, "y": y, "w": w, "h": h}
+fleet = reid([tbl, alerts("Firing alerts", 0, 9, 8, 8), restarts, p99, load, mem, disk, temp])
+panels_m, y = section("All boards", fleet, 0)
+
+# The board picked in Board: what happened on it, then the community detail panels.
+strip = [
+    stat("Failed SSH logins", 0, 0, 4, L(cnt(SSH_FAILED, rng="$__range"), instant=True), GREEN, warn=1),
+    stat("sudo commands", 4, 0, 4, L(cnt(SUDO, rng="$__range"), instant=True), BLUE),
+    stat("Firewall blocks", 8, 0, 4, L(cnt(FW, rng="$__range"), instant=True), PURPLE),
+    stat("Service failures and OOM", 12, 0, 4, L(cnt(SYSERR, rng="$__range"), instant=True), GREEN, bad=1),
+    stat("Package changes", 16, 0, 4, L(cnt(PKG, rng="$__range"), instant=True), BLUE),
+    stat("Container restarts", 20, 0, 4, P(f'sum({RESTARTS})', instant=True), GREEN, warn=1),
 ]
-dashboard("homelab-changes", "System changes", p, [HOST_LOKI], time="now-7d", refresh="5m",
-          desc="auditd, apt, systemd and sudo on every board. Sunday 05:00 is the weekly update run.")
+detail = next(p for p in B["panels"] if p["type"] == "row" and p.get("collapsed"))["panels"]
+place(detail, 4)
+ps, y = section("$show_name", strip + reid(detail), y)
+panels_m += ps
+
+# Containers on the board (Grafana docker-mixin): docker-mixin's own job and name variables become fixed/`container`.
+docker = subst([p for p in D["panels"] if p["type"] != "row"], [('job=~"$job"', 'job="integrations/cadvisor"'), ('"$name"', '"$container"')])
+ps, y = section("Containers", reid(docker), y)
+panels_m += ps
+
+# Logins (VoidQuark SSH dashboard) and sudo.
+ssh = subst([p for p in SSH["panels"] if p["type"] != "row"], [('"$host"', '"$instance"')])
+end = place(ssh, 0)
+ssh += [
+    top("sudo programs", 0, end, 8, 10, L(f'topk(10, sum by (cmd) (count_over_time({SUDO} {RX_SUDO} | cmd != "" [$__range])))', "{{cmd}}", instant=True), BLUE),
+    logs("sudo commands", 8, end, 16, 10, [L(f'{SUDO} {RX_SUDO} | line_format `{{{{.user}}}} as {{{{.as}}}}: {{{{.cmd}}}}{{{{.args}}}}`')]),
+]
+ps, y = section("Logins and sudo", reid(ssh), y, collapsed=True)
+panels_m += ps
+
+fw = [
+    stat("Blocked packets", 0, 0, 8, L(cnt(FW, rng="$__range"), instant=True), PURPLE),
+    stat("Sources", 8, 0, 8, L(f'count(sum by (src) (count_over_time({FW} {RX_FW} [$__range])))', instant=True), PURPLE),
+    stat("Ports targeted", 16, 0, 8, L(f'count(sum by (dpt) (count_over_time({FW} {RX_FW} | dpt != "" [$__range])))', instant=True), PURPLE),
+    series("Blocked packets", 0, 4, 24, 8, [L(cnt(FW, "in"), "{{in}}")], draw="bars", stack=True),
+    top("Sources", 0, 12, 12, 10, L(f'topk(10, sum by (src) (count_over_time({FW} {RX_FW} [$__range])))', "{{src}}", instant=True), PURPLE),
+    top("Target ports", 12, 12, 12, 10, L(f'topk(10, sum by (dpt, proto) (count_over_time({FW} {RX_FW} | dpt != "" [$__range])))',
+                                         "{{dpt}}/{{proto}}", instant=True), ORANGE),
+    logs("Blocked packets", 0, 22, 24, 10, [L(f'{FW} {RX_FW} | line_format `{{{{.src}}}} to {{{{.dst}}}}:{{{{.dpt}}}} {{{{.proto}}}} on {{{{.in}}}}`')],
+         "Multicast and broadcast left out."),
+]
+ps, y = section("Firewall", fw, y, collapsed=True)
+panels_m += ps
+
+chg = [
+    stat("Critical file changes", 0, 0, 6, L(cnt(CHG, rng="$__range"), instant=True), YELLOW,
+         desc="Writes to passwd, shadow, group, sudoers or sshd config (auditd)."),
+    stat("Package changes", 6, 0, 6, L(cnt(PKG, rng="$__range"), instant=True), BLUE, desc="Sunday 05:00 is the weekly update run."),
+    stat("Service failures and OOM", 12, 0, 6, L(cnt(SYSERR, rng="$__range"), instant=True), GREEN, bad=1),
+    stat("Account lockouts", 18, 0, 6, L(cnt(LOCK, rng="$__range"), instant=True), GREEN, bad=1),
+    series("Changes", 0, 4, 24, 8, [L(cnt(CHG), "Critical files"), L(cnt(PKG), "Packages"), L(cnt(SYSERR), "Failures")],
+           draw="bars", stack=True, colors={"Critical files": YELLOW, "Packages": BLUE, "Failures": RED}),
+    logs("Critical file changes", 0, 12, 12, 11, [L(f'{CHG} {RX_CHG} | line_format `{{{{.key}}}} by {{{{.exe}}}}`')]),
+    logs("Package changes", 12, 12, 12, 11, [L(f'{PKG} {RX_PKG} | line_format `{{{{.action}}}} {{{{.pkg}}}}{{{{if ne .new "<none>"}}}} {{{{.new}}}}{{{{end}}}}`')]),
+    logs("Service failures and OOM", 0, 23, 24, 9, [L(SYSERR)]),
+]
+ps, y = section("System changes", chg, y, collapsed=True)
+panels_m += ps
+
+jr = [
+    series("Warnings and errors", 0, 0, 24, 8, [L(f'sum by (ident) (count_over_time({JERR} [$__auto]))', "{{ident}}")],
+           draw="bars", stack=True, legend_right=True),
+    logs("Warnings and errors", 0, 8, 24, 14, [L(JERR)]),
+]
+ps, y = section("Journal", jr, y, collapsed=True)
+panels_m += ps
+
+# Everything else node exporter has (Node Exporter Full), one collapsed row per topic. Its top section repeats
+# the board detail above; Systemd, Node Exporter and TCP stat panels need collectors Alloy doesn't run, and
+# the Raspberry Pis have no fans, ECC, power supply sensors, CPU throttling counters or DirectMap.
+EMPTY = {"Network Traffic NoHandler", "TCP Stat Persistent", "TCP Stat Transient", "TCP Socket Queue", "Memory DirectMap",
+         "IRQ Detail", "Hardware Fan Speed", "CPU Throttling", "ECC Memory Errors", "Power Supply Status"}
+for r in [r for r in NODE["panels"] if r["type"] == "row" and r.get("collapsed")]:
+    if r["title"] in ("Systemd", "Node Exporter"): continue
+    kids = subst([c for c in r["panels"] if c.get("title") not in EMPTY], [('"$node"', '"$instance"')])
+    ps, y = section(r["title"], reid(kids), y, collapsed=True)
+    panels_m += ps
+
+mvars = B["templating"]["list"] + [{
+    "name": "container", "label": "Container", "type": "query", "datasource": PROM, "definition": "",
+    "query": {"qryType": 1, "query": 'label_values(container_last_seen{instance=~"$instance", name!=""}, name)',
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"},
+    "multi": True, "includeAll": True, "allValue": ".+", "current": {"text": "All", "value": "$__all"}, "refresh": 2, "sort": 1}]
+dashboard("homelab-boards", "Machines", panels_m, mvars, time="now-24h", folder="Overview",
+          desc="Every board at a glance, then the one picked in Board in depth: usage, containers, logins, firewall, changes and journal.")
 
 # ----------------------------------------------------------------------------------------- Minecraft
 MC = 'host="ares", name=~".*minecraft.*"'
@@ -502,11 +697,15 @@ if len(sys.argv) > 1 and sys.argv[1] == "dump":
     for ds, e in QUERIES:
         print(f"{ds}\t{e}")
     sys.exit()
-keep = {f"{d['uid']}.json" for d in ALL}
-for f in os.listdir(OUT):
-    if f.endswith(".json") and not f.startswith("community-") and f not in keep:
-        os.remove(os.path.join(OUT, f))
+# This script owns every dashboard file: one subdirectory per Grafana folder (foldersFromFilesStructure).
+for root, _, files in os.walk(OUT):
+    for f in files:
+        if f.endswith(".json"): os.remove(os.path.join(root, f))
 for d in ALL:
-    with open(os.path.join(OUT, f"{d['uid']}.json"), "w") as fh:
-        json.dump(d, fh, indent=1)
+    os.makedirs(os.path.join(OUT, d["folder"]), exist_ok=True)
+    with open(os.path.join(OUT, d["folder"], f"{d['uid']}.json"), "w") as fh:
+        json.dump({k: v for k, v in d.items() if k != "folder"}, fh, indent=1)
+for root, dirs, _ in os.walk(OUT, topdown=False):
+    for x in dirs:
+        if not os.listdir(os.path.join(root, x)): os.rmdir(os.path.join(root, x))
 print(f"{len(ALL)} dashboards, {len(QUERIES)} queries -> {OUT}")

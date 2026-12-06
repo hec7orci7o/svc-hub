@@ -34,7 +34,7 @@
  },
  "panels": [
   {
-   "id": 62,
+   "id": 263,
    "title": "Server",
    "type": "stat",
    "datasource": {
@@ -113,7 +113,7 @@
    }
   },
   {
-   "id": 63,
+   "id": 264,
    "title": "Connect time",
    "type": "stat",
    "datasource": {
@@ -182,7 +182,7 @@
    }
   },
   {
-   "id": 64,
+   "id": 265,
    "title": "Server memory",
    "type": "stat",
    "datasource": {
@@ -242,7 +242,7 @@
    }
   },
   {
-   "id": 65,
+   "id": 266,
    "title": "ares temperature",
    "type": "stat",
    "datasource": {
@@ -310,7 +310,7 @@
    }
   },
   {
-   "id": 66,
+   "id": 267,
    "title": "Availability",
    "type": "state-timeline",
    "datasource": {
@@ -391,7 +391,7 @@
    }
   },
   {
-   "id": 67,
+   "id": 268,
    "title": "Server CPU",
    "type": "timeseries",
    "datasource": {
@@ -451,7 +451,7 @@
    }
   },
   {
-   "id": 68,
+   "id": 269,
    "title": "Server memory",
    "type": "timeseries",
    "datasource": {

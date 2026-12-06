@@ -34,7 +34,7 @@
  },
  "panels": [
   {
-   "id": 32,
+   "id": 70,
    "title": "Queries",
    "type": "stat",
    "datasource": {
@@ -93,7 +93,7 @@
    }
   },
   {
-   "id": 33,
+   "id": 71,
    "title": "Blocked",
    "type": "stat",
    "datasource": {
@@ -152,7 +152,7 @@
    }
   },
   {
-   "id": 34,
+   "id": 72,
    "title": "Blocked share",
    "type": "stat",
    "datasource": {
@@ -212,7 +212,7 @@
    }
   },
   {
-   "id": 35,
+   "id": 73,
    "title": "Answered from cache",
    "type": "stat",
    "datasource": {
@@ -272,7 +272,7 @@
    }
   },
   {
-   "id": 36,
+   "id": 74,
    "title": "Clients",
    "type": "stat",
    "datasource": {
@@ -331,7 +331,7 @@
    }
   },
   {
-   "id": 37,
+   "id": 75,
    "title": "DNS server",
    "type": "stat",
    "datasource": {
@@ -410,7 +410,7 @@
    }
   },
   {
-   "id": 38,
+   "id": 76,
    "title": "Queries",
    "type": "timeseries",
    "datasource": {
@@ -510,7 +510,7 @@
    }
   },
   {
-   "id": 39,
+   "id": 77,
    "title": "Top domains",
    "type": "bargauge",
    "datasource": {
@@ -598,7 +598,7 @@
    }
   },
   {
-   "id": 40,
+   "id": 78,
    "title": "Top blocked domains",
    "type": "bargauge",
    "datasource": {
@@ -686,7 +686,7 @@
    }
   },
   {
-   "id": 41,
+   "id": 79,
    "title": "Top clients",
    "type": "bargauge",
    "datasource": {
@@ -774,7 +774,7 @@
    }
   },
   {
-   "id": 42,
+   "id": 80,
    "title": "Query types",
    "type": "piechart",
    "datasource": {
@@ -831,7 +831,7 @@
    }
   },
   {
-   "id": 43,
+   "id": 81,
    "title": "Upstream response time",
    "type": "timeseries",
    "datasource": {
