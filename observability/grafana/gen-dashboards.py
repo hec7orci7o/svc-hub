@@ -538,6 +538,7 @@ p[3]["fieldConfig"]["defaults"].update(noValue="Unknown", mappings=[{"type": "va
     "healthy": {"text": "Healthy", "color": GREEN}, "degraded": {"text": "Degraded", "color": ORANGE},
     "down": {"text": "Down", "color": RED}, "inactive": {"text": "Inactive", "color": RED}}}])
 y += 4
+# ponytail: limit 10000 rows, oldest hour first: past ~25 days at 16 hosts the newest hours drop off. Daily groups if that matters.
 p.append(series("Requests by host", 0, y, 24, 8, [CFQ("/graphql", ZONE, [("dimensions.datetimeHour", "Time", "timestamp"),
          ("dimensions.clientRequestHTTPHost", "Host", "string"), ("count", "Requests", "number")],
          zq("count dimensions { datetimeHour clientRequestHTTPHost }", "limit: 10000, orderBy: [datetimeHour_ASC]"), "timeseries")],
