@@ -398,7 +398,7 @@
     "type": "prometheus",
     "uid": "prometheus"
    },
-   "description": "1 = one full core.",
+   "description": "100% is one full core.",
    "gridPos": {
     "x": 0,
     "y": 8,

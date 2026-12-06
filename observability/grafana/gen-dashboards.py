@@ -315,7 +315,7 @@ one += [
     series("Latency", 0, 15, 12, 8, [P(f'histogram_quantile({q}, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{{{RT}}}[$__rate_interval])))',
                                        f"p{int(q * 100)}") for q in (0.5, 0.95, 0.99)], "s"),
     series("CPU by container", 12, 15, 12, 8, [P(f'sum by (name) (rate(container_cpu_usage_seconds_total{{{CP}}}[$__rate_interval]))', "{{name}}")],
-           "percentunit", desc="1 = one full core."),
+           "percentunit", desc="100% is one full core."),
     series("Memory by container", 0, 23, 12, 8, [P(f'sum by (name) (container_memory_working_set_bytes{{{CP}}})', "{{name}}")], "bytes"),
 ]
 ctr = table("Containers", 12, 23, 12, 8, [
@@ -412,7 +412,7 @@ for r in [r for r in TR["panels"] if r["type"] == "row" and r.get("panels")]:
     ps, y = section({"HTTP Details": "HTTP details"}.get(r["title"], r["title"]), reid(r["panels"]), y, collapsed=True)
     p += ps
 tvars = [var("service", "Service", PROM, "label_values(traefik_service_requests_total, service)")] + \
-        [v for v in TR["templating"]["list"] if v["name"] != "service"]
+        [{**v, "label": v["name"].capitalize()} for v in TR["templating"]["list"] if v["name"] != "service"]
 dashboard("homelab-traefik", "Traefik", p, tvars, time="now-6h", schema=37,
           desc="Requests, errors, latency and traces per service, from Traefik's metrics, access log and traces.")
 
@@ -612,7 +612,7 @@ p.append(timeline("Availability", 0, y, 24, 4, P('max(probe_success{service="Min
 y += 4
 p += [
     series("Server CPU", 0, y, 12, 8, [P(f'sum(rate(container_cpu_usage_seconds_total{{{MC}}}[$__rate_interval]))', "CPU")],
-           "percentunit", desc="1 = one full core."),
+           "percentunit", desc="100% is one full core."),
     series("Server memory", 12, y, 12, 8, [P(f'sum(container_memory_working_set_bytes{{{MC}}})', "Memory")], "bytes"),
 ]
 dashboard("homelab-minecraft", "Minecraft", p, time="now-24h", desc="Java server on ares. Friends join through Cloudflare WARP.")

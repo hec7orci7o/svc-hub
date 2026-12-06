@@ -116,7 +116,8 @@
     "query": "1m,5m,10m,30m,1h,2h,4h,8h",
     "refresh": 2,
     "skipUrlSync": false,
-    "type": "interval"
+    "type": "interval",
+    "label": "Interval"
    },
    {
     "current": {},
@@ -138,7 +139,8 @@
     "regex": "",
     "skipUrlSync": false,
     "sort": 0,
-    "type": "query"
+    "type": "query",
+    "label": "Entrypoint"
    }
   ]
  },
