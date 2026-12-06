@@ -1,6 +1,8 @@
-# Grafana Alloy log agent, one stack per board (see alloy.toml). Read-only access to /var/log;
-# no docker.sock, no published port. Lab boards push through Traefik on hermes (their only way
-# to atlas), so loki.hectortoral.com is pinned to hermes's VLAN address.
+# Grafana Alloy, one stack per board (see alloy.toml): logs to Loki, metrics to Prometheus.
+# Read-only mounts; no published port (host network, UI on 127.0.0.1 only). Lab boards push through
+# Traefik on hermes (their only way to atlas), so the push hostnames are pinned to hermes's VLAN address.
+# Tradeoff: docker.sock (container names for cAdvisor) and the host's / are readable here, so this
+# container is as trusted as root on the board. It accepts no inbound connections.
 services:
   alloy:
     image: grafana/alloy:v1.22.0
@@ -12,12 +14,23 @@ services:
       - --server.http.listen-addr=127.0.0.1:12345
       - --storage.path=/alloy-data
       - --disable-reporting
-      - /etc/alloy/config.alloy
+      - /etc/alloy/conf
     env_file: ./.env
+    # Host network: node metrics see the board's real interfaces. cgroup host: cAdvisor sees every container.
+    network_mode: host
+    cgroup: host
     extra_hosts:
       - "loki.hectortoral.com:10.0.10.1"
+      - "prometheus.hectortoral.com:10.0.10.1"
     volumes:
-      - ./config.alloy:/etc/alloy/config.alloy:ro
+      # Alloy loads every *.alloy in /etc/alloy/conf: the shared config plus this board's extra file.
+      - ./config.alloy:/etc/alloy/conf/config.alloy:ro
+      - ./${ALLOY_EXTRA:-none.alloy}:/etc/alloy/conf/extra.alloy:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker:/var/lib/docker:ro
       - /var/log:/var/log:ro
       - /run/log/journal:/run/log/journal:ro
       - /etc/machine-id:/etc/machine-id:ro

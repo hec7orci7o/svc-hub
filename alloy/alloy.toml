@@ -1,4 +1,4 @@
-# Grafana Alloy on every board, same compose/config; only HOST and the Loki URL differ.
+# Grafana Alloy on every board, same compose/config; only HOST, the push URLs and the extra file differ.
 # hermes pushes straight to atlas (leaves as 10.0.10.1, which atlas allows); the lab boards go through Traefik.
 
 [[stack]]
@@ -16,6 +16,8 @@ registry_account = "hec7or"
 environment = """
 HOST=hermes
 LOKI_URL=http://10.0.10.58:3100/loki/api/v1/push
+PROM_URL=http://10.0.10.58:9090/api/v1/write
+ALLOY_EXTRA=hermes.alloy
 """
 
 [[stack]]
@@ -33,6 +35,7 @@ registry_account = "hec7or"
 environment = """
 HOST=ares
 LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+PROM_URL=https://prometheus.hectortoral.com/api/v1/write
 """
 
 [[stack]]
@@ -50,6 +53,7 @@ registry_account = "hec7or"
 environment = """
 HOST=apollo
 LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+PROM_URL=https://prometheus.hectortoral.com/api/v1/write
 """
 
 [[stack]]
@@ -67,6 +71,7 @@ registry_account = "hec7or"
 environment = """
 HOST=zeus
 LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+PROM_URL=https://prometheus.hectortoral.com/api/v1/write
 """
 
 [[stack]]
@@ -84,6 +89,7 @@ registry_account = "hec7or"
 environment = """
 HOST=cronos
 LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+PROM_URL=https://prometheus.hectortoral.com/api/v1/write
 """
 
 [[stack]]
@@ -101,4 +107,5 @@ registry_account = "hec7or"
 environment = """
 HOST=atlas
 LOKI_URL=https://loki.hectortoral.com/loki/api/v1/push
+PROM_URL=https://prometheus.hectortoral.com/api/v1/write
 """

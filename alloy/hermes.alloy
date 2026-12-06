@@ -1,0 +1,112 @@
+// hermes only (ALLOY_EXTRA=hermes.alloy): Traefik's metrics and a check of every service once a minute.
+// Web UIs are checked through Traefik, the path a user takes (hermes resolves *.hectortoral.com to
+// itself via AdGuard and its LAN address passes the lan-only allow-list), so TLS expiry comes for free.
+
+prometheus.scrape "traefik" {
+  targets         = [{"__address__" = "127.0.0.1:8082", "job" = "traefik"}]
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.exporter.blackbox "services" {
+  config = `
+modules:
+  http:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+  tcp:
+    prober: tcp
+    timeout: 5s
+  dns:
+    prober: dns
+    timeout: 5s
+    dns:
+      query_name: cloudflare.com
+      query_type: A
+      preferred_ip_protocol: ip4
+      valid_rcodes: [NOERROR]
+`
+  target {
+    name    = "AdGuard Home"
+    address = "https://adguard.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "BloodHound"
+    address = "https://bloodhound.hectortoral.com/ui/"
+    module  = "http"
+  }
+  target {
+    name    = "Grafana"
+    address = "https://grafana.hectortoral.com/api/health"
+    module  = "http"
+  }
+  target {
+    name    = "Home Assistant"
+    address = "https://home-assistant.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "Homepage"
+    address = "https://home.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "Infisical"
+    address = "https://infisical.hectortoral.com/api/status"
+    module  = "http"
+  }
+  target {
+    name    = "Komodo"
+    address = "https://komodo.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "n8n"
+    address = "https://n8n.hectortoral.com/healthz"
+    module  = "http"
+  }
+  target {
+    name    = "Nod"
+    address = "https://nod.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "OpenGym"
+    address = "https://opengym.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "Semaphore"
+    address = "https://semaphore.hectortoral.com/api/ping"
+    module  = "http"
+  }
+  target {
+    name    = "SysReptor"
+    address = "https://sysreptor.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "Trek"
+    address = "https://trek.hectortoral.com/"
+    module  = "http"
+  }
+  target {
+    name    = "Minecraft"
+    address = "10.0.10.54:25565"
+    module  = "tcp"
+  }
+  target {
+    name    = "DNS (AdGuard)"
+    address = "192.168.1.53:53"
+    module  = "dns"
+  }
+}
+
+prometheus.scrape "services" {
+  targets         = prometheus.exporter.blackbox.services.targets
+  scrape_interval = "60s"
+  forward_to      = [prometheus.remote_write.default.receiver]
+}
