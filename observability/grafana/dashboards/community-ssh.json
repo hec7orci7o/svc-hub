@@ -750,7 +750,7 @@
       "uid": "loki"
      },
      "editorMode": "code",
-     "expr": "count by (ip) (count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |~\"^Accepted\" | pattern `Accepted <_> for <_> from <ip> port <_>` | __error__=\"\" [$__interval]))",
+     "expr": "count by (ip) (count_over_time({job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |~\"^Accepted [^ ]+ for \" | pattern `Accepted <_> for <_> from <ip> port <_>` | __error__=\"\" [$__interval]))",
      "hide": false,
      "legendFormat": "{{ ip }}",
      "queryType": "range",
@@ -957,7 +957,7 @@
       "uid": "loki"
      },
      "editorMode": "code",
-     "expr": "{job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |~\"^Accepted\" | pattern `Accepted <_> for <username> from <ip> port <_>` | __error__=\"\"",
+     "expr": "{job=\"journal\", ident=\"sshd-session\", host=~\"$host\"} |~\"^Accepted [^ ]+ for \" | pattern `Accepted <_> for <username> from <ip> port <_>` | __error__=\"\"",
      "hide": false,
      "legendFormat": "{{ ip }} {{ username }}",
      "queryType": "range",

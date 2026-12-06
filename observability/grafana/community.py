@@ -259,7 +259,8 @@ SSH_FILTERS = [  # upstream reads syslog lines ("sshd[123]: Failed …"); the jo
     ('|~": Invalid|: Connection closed by authenticating user|: Failed"', '|~"^(Invalid|Connection closed by authenticating user|Failed)"'),
     ('|~": Invalid|: Failed .* user"', '|~"^(Invalid|Failed .* user)"'),
     ('|=": Connection closed by authenticating user"', '|~"^Connection closed by authenticating user"'),
-    ('|=": Failed"', '|~"^Failed"'), ('|=": Accepted"', '|~"^Accepted"'), ("pattern `<_> Accepted <_> for", "pattern `Accepted <_> for"),
+    # sshd at LogLevel VERBOSE also logs "Accepted key ED25519 … found at …" for every login.
+    ('|=": Failed"', '|~"^Failed"'), ('|=": Accepted"', '|~"^Accepted [^ ]+ for "'), ("pattern `<_> Accepted <_> for", "pattern `Accepted <_> for"),
     ('{$label_name=~"$label_value", job=~"$job", instance=~"$instance"}', '{job="journal", ident="sshd-session", host=~"$host"}'),
 ]
 
