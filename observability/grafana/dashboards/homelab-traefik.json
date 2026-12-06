@@ -708,7 +708,7 @@
     "type": "tempo",
     "uid": "tempo"
    },
-   "description": "Requests over 300 ms. Click a trace ID to see where the time went.",
+   "description": "Requests over 300 ms.",
    "gridPos": {
     "x": 0,
     "y": 22,

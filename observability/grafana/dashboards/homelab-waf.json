@@ -12,7 +12,7 @@
   "from": "now-7d",
   "to": "now"
  },
- "refresh": "1m",
+ "refresh": "5m",
  "editable": false,
  "graphTooltip": 1,
  "links": [

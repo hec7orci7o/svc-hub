@@ -135,6 +135,8 @@ def table(title, x, y, w, h, cols, key, desc="", sort=None, extra_keys=()):
     ov = []
     for name, _, unit, cell, th, maps in cols:
         props = [{"id": "unit", "value": unit}, {"id": "custom.cellOptions", "value": cell if th or maps else {"type": "auto"}}]
+        if unit == "percentunit":  # else gauges scale against the biggest number in the table (uptime seconds)
+            props += [{"id": "min", "value": 0}, {"id": "max", "value": 1}]
         if th:
             props += [{"id": "thresholds", "value": {"mode": "absolute", "steps": th}}, {"id": "color", "value": {"mode": "thresholds"}}]
         if maps: props.append({"id": "mappings", "value": maps})
@@ -171,9 +173,9 @@ HOST_PROM = var("host", "Board", PROM, "label_values(node_uname_info, host)")
 HOST_LOKI = var("host", "Board", LOKI, "host")
 
 ALL = []
-def dashboard(uid, title, panels, variables=(), time="now-24h", desc="", links=()):
+def dashboard(uid, title, panels, variables=(), time="now-24h", desc="", links=(), refresh="1m"):
     ALL.append({"uid": uid, "title": title, "description": desc, "tags": ["homelab"], "timezone": "browser", "schemaVersion": 41,
-                "version": 1, "time": {"from": time, "to": "now"}, "refresh": "1m", "editable": False, "graphTooltip": 1,
+                "version": 1, "time": {"from": time, "to": "now"}, "refresh": refresh, "editable": False, "graphTooltip": 1,
                 "links": [{"title": "Dashboards", "type": "dashboards", "tags": ["homelab"], "asDropdown": True, "includeVars": False,
                            "keepTime": True, "icon": "external link", "targetBlank": False}] +
                          [{"title": t, "url": u, "type": "link", "icon": "dashboard", "keepTime": True, "targetBlank": False} for t, u in links],
@@ -190,7 +192,7 @@ p, y = [], 0
 p += [
     stat("Services up", 0, y, 4, P(f'sum({UP})', instant=True), GREEN),
     stat("Services down", 4, y, 4, P(f'count({UP} == 0) or vector(0)', instant=True), GREEN, bad=1),
-    stat("Published on the internet", 8, y, 4, P('sum(probe_success{check="public-dns"})', instant=True), GREEN, bad=1,
+    stat("Published online", 8, y, 4, P('sum(probe_success{check="public-dns"})', instant=True), GREEN, bad=1,
          desc="Hostnames that resolve in public DNS (1.1.1.1). Router port forwards can't be seen from inside the LAN."),
     stat("Slowest response", 12, y, 4, P('max(probe_duration_seconds{check="up"})', instant=True), GREEN, "s", warn=1, bad=3, decimals=2),
     stat("Uptime, 7 days", 16, y, 4, P(f'avg(avg_over_time({UP}[7d]))', instant=True), GREEN, "percentunit", warn=0.999, bad=0.99,
@@ -238,7 +240,7 @@ p += [
     series("Network", 12, y, 12, 8, [
         P('sum by (host) (rate(node_network_receive_bytes_total{host=~"$host"}[$__rate_interval]))', "{{host}} in"),
         P('-sum by (host) (rate(node_network_transmit_bytes_total{host=~"$host"}[$__rate_interval]))', "{{host}} out")],
-        "Bps", desc="Received above zero, sent below."),
+        "Bps"),
 ]
 y += 8
 p += [
@@ -305,7 +307,7 @@ p += [
 y += 9
 p += [
     traces("Slowest requests", 0, y, 12, 10, '{resource.service.name="traefik" && kind=server && duration > 300ms}',
-           "Requests over 300 ms. Click a trace ID to see where the time went."),
+           "Requests over 300 ms."),
     traces("Failed requests", 12, y, 12, 10, '{resource.service.name="traefik" && span.http.response.status_code >= 500}'),
 ]
 y += 10
@@ -337,7 +339,7 @@ p += [
 ]
 y += 9
 p.append(logs("Blocks", 0, y, 24, 10, [L(f'{WAF} {RX_WAF} | line_format `{{{{.attack}}}}  from {{{{.ip}}}}`')]))
-dashboard("homelab-waf", "CrowdSec WAF", p, time="now-7d", desc="OWASP CRS and virtual patching in front of trek and opengym.")
+dashboard("homelab-waf", "CrowdSec WAF", p, time="now-7d", refresh="5m", desc="OWASP CRS and virtual patching in front of trek and opengym.")
 
 # ----------------------------------------------------------------------------------------- AdGuard Home (DNS)
 DNS = '{job="dns"}'
@@ -433,7 +435,7 @@ dashboard("homelab-firewall", "UFW firewall", p, [HOST_LOKI], desc="Packets drop
 CHG = '{job="audit", %s} |= "type=SYSCALL" |~ `key="(identity|sudoers|sshd)"`' % H
 LOCK = '{job="audit", %s} |~ `type=(ANOM_LOGIN_FAILURES|RESP_ACCT_LOCK)`' % H
 PKG = r'{job="dpkg", %s} |~ `^\S+ \S+ (install|upgrade|remove|purge) `' % H
-SYSERR = '{job="journal", %s} |~ `(Failed with result|Out of memory: Killed process|segfault at|Kernel panic)`' % H
+SYSERR = '{job="journal", %s, ident=~"systemd|kernel"} |~ `(Failed with result|Out of memory: Killed process|segfault at|Kernel panic)`' % H
 RX_CHG = r'| regexp `key="(?P<key>[^"]+)"` | regexp `exe="(?P<exe>[^"]+)"`'
 RX_PKG = r'| regexp `^\S+ \S+ (?P<action>\S+) (?P<pkg>\S+) (?P<old>\S+) (?P<new>\S+)`'
 p, y = [], 0
@@ -454,7 +456,7 @@ p += [
 ]
 y += 11
 p.append(logs("Service failures and OOM", 0, y, 24, 9, [L(SYSERR)]))
-dashboard("homelab-changes", "System changes", p, [HOST_LOKI], time="now-7d",
+dashboard("homelab-changes", "System changes", p, [HOST_LOKI], time="now-7d", refresh="5m",
           desc="auditd, apt and systemd on every board. Sunday 05:00 is the weekly update run.")
 
 # ----------------------------------------------------------------------------------------- Minecraft

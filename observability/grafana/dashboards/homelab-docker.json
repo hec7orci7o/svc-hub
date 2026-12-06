@@ -185,6 +185,14 @@
         }
        },
        {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "max",
+        "value": 1
+       },
+       {
         "id": "thresholds",
         "value": {
          "mode": "absolute",

@@ -159,7 +159,7 @@
   },
   {
    "id": 3,
-   "title": "Published on the internet",
+   "title": "Published online",
    "type": "stat",
    "datasource": {
     "type": "prometheus",
@@ -631,6 +631,14 @@
         "value": {
          "type": "color-text"
         }
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "max",
+        "value": 1
        },
        {
         "id": "thresholds",
