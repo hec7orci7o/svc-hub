@@ -1,0 +1,1336 @@
+{
+ "uid": "homelab-cloudflare",
+ "title": "Cloudflare",
+ "description": "hectortoral.com zone traffic (the takeit apps; no homelab service is public), the WARP tunnel and account changes.",
+ "tags": [
+  "homelab"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "version": 1,
+ "time": {
+  "from": "now-7d",
+  "to": "now"
+ },
+ "refresh": "5m",
+ "editable": false,
+ "graphTooltip": 1,
+ "links": [
+  {
+   "title": "Dashboards",
+   "type": "dashboards",
+   "tags": [
+    "homelab"
+   ],
+   "asDropdown": true,
+   "includeVars": false,
+   "keepTime": true,
+   "icon": "external link",
+   "targetBlank": false
+  }
+ ],
+ "templating": {
+  "list": [
+   {
+    "name": "zone",
+    "type": "query",
+    "hide": 2,
+    "datasource": {
+     "type": "yesoreyeram-infinity-datasource",
+     "uid": "cloudflare"
+    },
+    "refresh": 1,
+    "definition": "id",
+    "query": {
+     "queryType": "infinity",
+     "query": "",
+     "refId": "variable",
+     "infinityQuery": {
+      "type": "json",
+      "source": "url",
+      "parser": "backend",
+      "format": "table",
+      "url": "/zones?name=hectortoral.com",
+      "root_selector": "result",
+      "columns": [
+       {
+        "selector": "id",
+        "text": "zone",
+        "type": "string"
+       }
+      ],
+      "url_options": {
+       "method": "GET"
+      },
+      "refId": "variable"
+     }
+    }
+   },
+   {
+    "name": "account",
+    "type": "query",
+    "hide": 2,
+    "datasource": {
+     "type": "yesoreyeram-infinity-datasource",
+     "uid": "cloudflare"
+    },
+    "refresh": 1,
+    "definition": "account.id",
+    "query": {
+     "queryType": "infinity",
+     "query": "",
+     "refId": "variable",
+     "infinityQuery": {
+      "type": "json",
+      "source": "url",
+      "parser": "backend",
+      "format": "table",
+      "url": "/zones?name=hectortoral.com",
+      "root_selector": "result",
+      "columns": [
+       {
+        "selector": "account.id",
+        "text": "account",
+        "type": "string"
+       }
+      ],
+      "url_options": {
+       "method": "GET"
+      },
+      "refId": "variable"
+     }
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 89,
+   "title": "Requests",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/graphql",
+     "root_selector": "data.viewer.zones.0.httpRequestsAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "count",
+       "text": "Requests",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"$zone\"}) { httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\"}) { count } } } }"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#5794F2",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 90,
+   "title": "Bandwidth",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/graphql",
+     "root_selector": "data.viewer.zones.0.httpRequestsAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "sum.edgeResponseBytes",
+       "text": "Bandwidth",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"$zone\"}) { httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\"}) { sum { edgeResponseBytes } } } } }"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#5794F2",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 91,
+   "title": "Blocked or challenged",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/graphql",
+     "root_selector": "data.viewer.zones.0.httpRequestsAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "count",
+       "text": "Requests",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"$zone\"}) { httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\", securityAction_in: [\"block\", \"challenge\", \"jschallenge\", \"managed_challenge\"]}) { count } } } }"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#FF9830",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 92,
+   "title": "Tunnel",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "The cloudflared tunnel WARP clients use to reach the homelab.",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/accounts/$account/cfd_tunnel?is_deleted=false",
+     "root_selector": "result",
+     "columns": [
+      {
+       "selector": "status",
+       "text": "Status",
+       "type": "string"
+      }
+     ],
+     "url_options": {
+      "method": "GET"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/^Status$/"
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Unknown",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#73BF69",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "healthy": {
+         "text": "Healthy",
+         "color": "#73BF69"
+        },
+        "degraded": {
+         "text": "Degraded",
+         "color": "#FF9830"
+        },
+        "down": {
+         "text": "Down",
+         "color": "#F2495C"
+        },
+        "inactive": {
+         "text": "Inactive",
+         "color": "#F2495C"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 93,
+   "title": "WARP DNS queries",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/graphql",
+     "root_selector": "data.viewer.accounts.0.gatewayResolverQueriesAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "count",
+       "text": "Queries",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"$account\"}) { gatewayResolverQueriesAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\"}) { count } } } }"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#3FC1C9",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 94,
+   "title": "Account changes",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "Changes made by people or API tokens. Cloudflare's own automatic changes are left out.",
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/accounts/$account/audit_logs?since=${__from:date:iso}&before=${__to:date:iso}&per_page=1000",
+     "root_selector": "$count(result[actor.type != \"system\"])",
+     "columns": [],
+     "url_options": {
+      "method": "GET"
+     }
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": ""
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "wideLayout": true
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#FADE2A",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 95,
+   "title": "Requests by host",
+   "type": "timeseries",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "Hourly, sampled by Cloudflare.",
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "timeseries",
+     "url": "/graphql",
+     "root_selector": "data.viewer.zones.0.httpRequestsAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "dimensions.datetimeHour",
+       "text": "Time",
+       "type": "timestamp"
+      },
+      {
+       "selector": "dimensions.clientRequestHTTPHost",
+       "text": "Host",
+       "type": "string"
+      },
+      {
+       "selector": "count",
+       "text": "Requests",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"$zone\"}) { httpRequestsAdaptiveGroups(limit: 10000, orderBy: [datetimeHour_ASC], filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\"}) { count dimensions { datetimeHour clientRequestHTTPHost } } } } }"
+     }
+    }
+   ],
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "gradientMode": "none",
+      "showPoints": "never",
+      "stacking": {
+       "mode": "normal"
+      },
+      "axisSoftMin": 0
+     },
+     "displayName": "${__field.labels.Host}"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 96,
+   "title": "Countries",
+   "type": "bargauge",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/graphql",
+     "root_selector": "data.viewer.zones.0.httpRequestsAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "dimensions.clientCountryName",
+       "text": "Country",
+       "type": "string"
+      },
+      {
+       "selector": "count",
+       "text": "Requests",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"$zone\"}) { httpRequestsAdaptiveGroups(limit: 10, orderBy: [count_DESC], filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\"}) { count dimensions { clientCountryName } } } } }"
+     }
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "valueMode": "color",
+    "namePlacement": "left",
+    "showUnfilled": true,
+    "sizing": "manual",
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "displayName": "${__data.fields.Country}",
+     "unit": "short",
+     "min": 0,
+     "noValue": "None",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#5794F2"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 97,
+   "title": "Response status",
+   "type": "piechart",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 8,
+    "y": 12,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/graphql",
+     "root_selector": "data.viewer.zones.0.httpRequestsAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "dimensions.edgeResponseStatus",
+       "text": "Status",
+       "type": "string"
+      },
+      {
+       "selector": "count",
+       "text": "Requests",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"$zone\"}) { httpRequestsAdaptiveGroups(limit: 10, orderBy: [count_DESC], filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\"}) { count dimensions { edgeResponseStatus } } } } }"
+     }
+    }
+   ],
+   "options": {
+    "pieType": "donut",
+    "reduceOptions": {
+     "calcs": [
+      "sum"
+     ],
+     "fields": "",
+     "values": true
+    },
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "values": [
+      "value",
+      "percent"
+     ]
+    },
+    "displayLabels": []
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "displayName": "${__data.fields.Status}"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 98,
+   "title": "Blocked or challenged by",
+   "type": "bargauge",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 16,
+    "y": 12,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/graphql",
+     "root_selector": "data.viewer.zones.0.httpRequestsAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "dimensions.securityAction",
+       "text": "Action",
+       "type": "string"
+      },
+      {
+       "selector": "dimensions.securitySource",
+       "text": "Source",
+       "type": "string"
+      },
+      {
+       "selector": "count",
+       "text": "Requests",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"$zone\"}) { httpRequestsAdaptiveGroups(limit: 10, orderBy: [count_DESC], filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\", securityAction_in: [\"block\", \"challenge\", \"jschallenge\", \"managed_challenge\"]}) { count dimensions { securityAction securitySource } } } } }"
+     }
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "valueMode": "color",
+    "namePlacement": "left",
+    "showUnfilled": true,
+    "sizing": "manual",
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "displayName": "${__data.fields.Source}: ${__data.fields.Action}",
+     "unit": "short",
+     "min": 0,
+     "noValue": "None",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#FF9830"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 99,
+   "title": "WARP DNS queries",
+   "type": "timeseries",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "DNS queries from devices on WARP, answered by Cloudflare Gateway.",
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "timeseries",
+     "url": "/graphql",
+     "root_selector": "data.viewer.accounts.0.gatewayResolverQueriesAdaptiveGroups",
+     "columns": [
+      {
+       "selector": "dimensions.datetimeHour",
+       "text": "Time",
+       "type": "timestamp"
+      },
+      {
+       "selector": "count",
+       "text": "Queries",
+       "type": "number"
+      }
+     ],
+     "url_options": {
+      "method": "POST",
+      "body_type": "graphql",
+      "body_content_type": "application/json",
+      "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"$account\"}) { gatewayResolverQueriesAdaptiveGroups(limit: 10000, orderBy: [datetimeHour_ASC], filter: {datetime_geq: \"${__from:date:iso}\", datetime_leq: \"${__to:date:iso}\"}) { count dimensions { datetimeHour } } } } }"
+     }
+    }
+   ],
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 1,
+      "gradientMode": "none",
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      },
+      "axisSoftMin": 0
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Queries"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#3FC1C9"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 100,
+   "title": "Tunnel connections",
+   "type": "table",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 12,
+    "y": 21,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/accounts/$account/cfd_tunnel?is_deleted=false",
+     "root_selector": "result.0.connections",
+     "columns": [
+      {
+       "selector": "opened_at",
+       "text": "Since",
+       "type": "timestamp"
+      },
+      {
+       "selector": "colo_name",
+       "text": "Cloudflare site",
+       "type": "string"
+      },
+      {
+       "selector": "origin_ip",
+       "text": "From",
+       "type": "string"
+      },
+      {
+       "selector": "client_version",
+       "text": "cloudflared",
+       "type": "string"
+      }
+     ],
+     "url_options": {
+      "method": "GET"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "Since": 0,
+       "Cloudflare site": 1,
+       "From": 2,
+       "cloudflared": 3
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "Since",
+      "desc": true
+     }
+    ]
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "filterable": false
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 101,
+   "title": "Account changes",
+   "type": "table",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 0,
+    "y": 29,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/accounts/$account/audit_logs?since=${__from:date:iso}&before=${__to:date:iso}&per_page=1000",
+     "root_selector": "result[actor.type != \"system\"]",
+     "columns": [
+      {
+       "selector": "when",
+       "text": "Time",
+       "type": "timestamp"
+      },
+      {
+       "selector": "actor.email",
+       "text": "Who",
+       "type": "string"
+      },
+      {
+       "selector": "interface",
+       "text": "Via",
+       "type": "string"
+      },
+      {
+       "selector": "action.type",
+       "text": "Action",
+       "type": "string"
+      },
+      {
+       "selector": "resource.type",
+       "text": "Resource",
+       "type": "string"
+      },
+      {
+       "selector": "newValueJson.name",
+       "text": "Name",
+       "type": "string"
+      }
+     ],
+     "url_options": {
+      "method": "GET"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "Time": 0,
+       "Who": 1,
+       "Via": 2,
+       "Action": 3,
+       "Resource": 4,
+       "Name": 5
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "Time",
+      "desc": true
+     }
+    ]
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "filterable": false
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 102,
+   "title": "Zero Trust logins",
+   "type": "table",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "cloudflare"
+   },
+   "description": "WARP enrollments and Access logins. Cloudflare keeps 7 days.",
+   "gridPos": {
+    "x": 0,
+    "y": 39,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "cloudflare"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "/accounts/$account/access/logs/access_requests?since=${__from:date:iso}&until=${__to:date:iso}&limit=1000",
+     "root_selector": "result",
+     "columns": [
+      {
+       "selector": "created_at",
+       "text": "Time",
+       "type": "timestamp"
+      },
+      {
+       "selector": "user_email",
+       "text": "User",
+       "type": "string"
+      },
+      {
+       "selector": "app_domain",
+       "text": "App",
+       "type": "string"
+      },
+      {
+       "selector": "action",
+       "text": "Action",
+       "type": "string"
+      },
+      {
+       "selector": "allowed",
+       "text": "Allowed",
+       "type": "boolean"
+      },
+      {
+       "selector": "country",
+       "text": "Country",
+       "type": "string"
+      },
+      {
+       "selector": "ip_address",
+       "text": "IP",
+       "type": "string"
+      }
+     ],
+     "url_options": {
+      "method": "GET"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "Time": 0,
+       "User": 1,
+       "App": 2,
+       "Action": 3,
+       "Allowed": 4,
+       "Country": 5,
+       "IP": 6
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "Time",
+      "desc": true
+     }
+    ]
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "filterable": false
+     }
+    },
+    "overrides": []
+   }
+  }
+ ]
+}

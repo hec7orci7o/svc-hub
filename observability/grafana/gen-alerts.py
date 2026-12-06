@@ -6,6 +6,12 @@ import yaml, pathlib
 PROM, LOKI = "prometheus", "loki"
 SSH_FAIL = '{job="journal", ident="sshd-session"} |~ `^(Failed \\S+ for|Invalid user)`'
 HOSTS = ["hermes", "ares", "apollo", "zeus", "cronos", "atlas"]
+CF = "cloudflare-account"  # Infinity datasource whose base URL ends in /accounts/<id>
+
+def cf(path, count):
+    """Cloudflare API GET; `count` is a JSONata expression that turns the response into one number."""
+    return {"type": "json", "source": "url", "parser": "backend", "format": "table", "url": path,
+            "url_options": {"method": "GET"}, "root_selector": count, "columns": []}
 
 # (uid, title, datasource, query, operator, threshold, for, severity, summary)
 RULES = {
@@ -53,11 +59,24 @@ RULES = {
          'sum by (host) (count_over_time({job="journal", ident="kernel"} |= "Out of memory: Killed process" [5m]))',
          "gt", 0, "0s", "warning", "{{ $labels.host }}: the kernel killed a process (out of memory)"),
     ],
+    "Cloudflare": [
+        ("cloudflare-tunnel-unhealthy", "Cloudflare tunnel unhealthy", CF,
+         cf("/cfd_tunnel?is_deleted=false", '$count(result[status != "healthy"])'),
+         "gt", 0, "5m", "critical", "The Cloudflare tunnel is not healthy: WARP clients can't reach the homelab"),
+        # Leaves out Cloudflare's own automatic changes and the TXT records Traefik creates to renew certificates.
+        ("cloudflare-config-changed", "Cloudflare configuration changed", CF,
+         cf("/audit_logs?since=${__from:date:iso}&per_page=1000",
+            '$count(result[actor.type != "system" and $not($contains($string(newValueJson.name), "_acme-challenge"))])'),
+         "gt", 0, "0s", "info", "{{ $values.A.Value }} change(s) to the Cloudflare account in the last 10 minutes (Cloudflare dashboard in Grafana)"),
+    ],
 }
 
 def rule(uid, title, ds, expr, op, thr, for_, sev, summary):
-    query = {"refId": "A", "expr": expr}
-    query.update({"instant": True} if ds == PROM else {"queryType": "instant"})
+    if isinstance(expr, dict):
+        query = {"refId": "A", **expr}
+    else:
+        query = {"refId": "A", "expr": expr}
+        query.update({"instant": True} if ds == PROM else {"queryType": "instant"})
     return {
         "uid": uid, "title": title, "condition": "C",
         "data": [

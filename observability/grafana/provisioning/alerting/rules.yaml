@@ -452,3 +452,84 @@ groups:
       severity: warning
     annotations:
       summary: '{{ $labels.host }}: the kernel killed a process (out of memory)'
+- orgId: 1
+  name: Cloudflare
+  folder: Alerts
+  interval: 1m
+  rules:
+  - uid: cloudflare-tunnel-unhealthy
+    title: Cloudflare tunnel unhealthy
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cloudflare-account
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        type: json
+        source: url
+        parser: backend
+        format: table
+        url: /cfd_tunnel?is_deleted=false
+        url_options:
+          method: GET
+        root_selector: $count(result[status != "healthy"])
+        columns: []
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: 'The Cloudflare tunnel is not healthy: WARP clients can''t reach the homelab'
+  - uid: cloudflare-config-changed
+    title: Cloudflare configuration changed
+    condition: C
+    data:
+    - refId: A
+      datasourceUid: cloudflare-account
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        type: json
+        source: url
+        parser: backend
+        format: table
+        url: /audit_logs?since=${__from:date:iso}&per_page=1000
+        url_options:
+          method: GET
+        root_selector: $count(result[actor.type != "system" and $not($contains($string(newValueJson.name), "_acme-challenge"))])
+        columns: []
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    labels:
+      severity: info
+    annotations:
+      summary: '{{ $values.A.Value }} change(s) to the Cloudflare account in the last 10 minutes (Cloudflare dashboard in Grafana)'

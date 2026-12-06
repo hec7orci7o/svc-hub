@@ -34,7 +34,19 @@ def T(traceql, limit=20):
     QUERIES.append(("tempo", traceql))
     return {"queryType": "traceql", "query": traceql, "limit": limit, "tableType": "traces"}
 
+CF = {"type": "yesoreyeram-infinity-datasource", "uid": "cloudflare"}
+
+def CFQ(url, root, cols=(), gql=None, fmt="table"):
+    """Cloudflare API through Infinity. root: path or JSONata into the response. cols: (selector, name, type).
+    gql: a GraphQL query POSTed to url. $zone and $account are the dashboard's hidden variables."""
+    QUERIES.append(("cloudflare", gql or url))
+    return {"type": "json", "source": "url", "parser": "backend", "format": fmt, "url": url, "root_selector": root,
+            "columns": [{"selector": c, "text": n, "type": ty} for c, n, ty in cols],
+            "url_options": {"method": "POST", "body_type": "graphql", "body_content_type": "application/json",
+                            "body_graphql_query": gql} if gql else {"method": "GET"}}
+
 def ds_of(t):
+    if "root_selector" in t: return CF
     return TEMPO if "query" in t else (LOKI if "queryType" in t else PROM)
 
 def base(title, typ, x, y, w, h, targets, desc=""):
@@ -80,14 +92,14 @@ def series(title, x, y, w, h, targets, unit="short", desc="", stack=False, draw=
         for n, c in (colors or {}).items()]}
     return p
 
-def top(title, x, y, w, h, target, color=BLUE, unit="short", desc=""):
-    """Horizontal ranking from an instant topk query."""
+def top(title, x, y, w, h, target, color=BLUE, unit="short", desc="", name=None):
+    """Horizontal ranking from an instant topk query, or rows of a Cloudflare table (name: how to label each row)."""
     p = base(title, "bargauge", x, y, w, h, [target], desc)
     p["options"] = {"orientation": "horizontal", "displayMode": "gradient", "valueMode": "color", "namePlacement": "left",
                     "showUnfilled": True, "sizing": "manual", "minVizHeight": 18, "maxVizHeight": 24,
                     "text": {"titleSize": 12, "valueSize": 14},
-                    "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": "queryType" in target}}
-    d = {}
+                    "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": "queryType" in target or name is not None}}
+    d = {"displayName": name} if name else {}
     if "queryType" in target:  # Loki instant results arrive as one table, a row per series: one bar per row
         p["transformations"] = [{"id": "sortBy", "options": {"sort": [{"field": "Value #A", "desc": True}]}}]
         # name each row from its label columns (Grafana drops the name when there is a single row)
@@ -98,14 +110,14 @@ def top(title, x, y, w, h, target, color=BLUE, unit="short", desc=""):
                         "overrides": [{"matcher": {"id": "byType", "options": "string"}, "properties": [{"id": "unit", "value": "string"}]}]}
     return p
 
-def donut(title, x, y, w, h, targets, colors=None, desc=""):
+def donut(title, x, y, w, h, targets, colors=None, desc="", name=None):
     p = base(title, "piechart", x, y, w, h, targets, desc)
-    p["options"] = {"pieType": "donut", "reduceOptions": {"calcs": ["sum"], "fields": "", "values": "queryType" in targets[0]},
+    p["options"] = {"pieType": "donut", "reduceOptions": {"calcs": ["sum"], "fields": "", "values": "queryType" in targets[0] or name is not None},
                     "legend": {"displayMode": "table", "placement": "right", "showLegend": True, "values": ["value", "percent"]},
                     "displayLabels": []}
-    p["fieldConfig"] = {"defaults": {"unit": "short", "color": {"mode": "palette-classic"}}, "overrides": [
-        {"matcher": {"id": "byName", "options": n}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": c}}]}
-        for n, c in (colors or {}).items()]}
+    p["fieldConfig"] = {"defaults": {"unit": "short", "color": {"mode": "palette-classic"}, **({"displayName": name} if name else {})},
+                        "overrides": [{"matcher": {"id": "byName", "options": n}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": c}}]}
+                                      for n, c in (colors or {}).items()]}
     return p
 
 UPDOWN = [{"type": "value", "options": {"0": {"text": "Down", "color": RED}, "1": {"text": "Up", "color": GREEN}}}]
@@ -157,6 +169,14 @@ def traces(title, x, y, w, h, traceql, desc=""):
     p["fieldConfig"] = {"defaults": {}, "overrides": [
         {"matcher": {"id": "byName", "options": "traceService"}, "properties": [{"id": "custom.hidden", "value": True}]},
         {"matcher": {"id": "byName", "options": "traceID"}, "properties": [{"id": "custom.width", "value": 150}]}]}
+    return p
+
+def rows(title, x, y, w, h, target, order, desc=""):
+    """Table of API rows, columns in `order`, newest first."""
+    p = base(title, "table", x, y, w, h, [target], desc)
+    p["transformations"] = [{"id": "organize", "options": {"indexByName": {c: i for i, c in enumerate(order)}}}]
+    p["options"] = {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}, "sortBy": [{"displayName": order[0], "desc": True}]}
+    p["fieldConfig"] = {"defaults": {"custom": {"align": "auto", "filterable": False}}, "overrides": []}
     return p
 
 COLOR_TEXT = {"type": "color-text"}
@@ -480,6 +500,80 @@ p += [
     series("Server memory", 12, y, 12, 8, [P(f'sum(container_memory_working_set_bytes{{{MC}}})', "Memory")], "bytes"),
 ]
 dashboard("homelab-minecraft", "Minecraft", p, time="now-24h", desc="Java server on ares. Friends join through Cloudflare WARP.")
+
+# ----------------------------------------------------------------------------------------- Cloudflare
+# Free plan keeps 30 days of zone traffic, Gateway DNS and audit log, 7 of Access logins. Queried live, nothing stored.
+def cfvar(name, selector):
+    q = {**CFQ("/zones?name=hectortoral.com", "result", [(selector, name, "string")]), "refId": "variable"}
+    return {"name": name, "type": "query", "hide": 2, "datasource": CF, "refresh": 1, "definition": selector,
+            "query": {"queryType": "infinity", "query": "", "refId": "variable", "infinityQuery": q}}
+
+WIN = 'datetime_geq: "${__from:date:iso}", datetime_leq: "${__to:date:iso}"'
+ZONE, GW = "data.viewer.zones.0.httpRequestsAdaptiveGroups", "data.viewer.accounts.0.gatewayResolverQueriesAdaptiveGroups"
+def zq(fields, args="limit: 1", filt=""):
+    return ('{ viewer { zones(filter: {zoneTag: "$zone"}) { httpRequestsAdaptiveGroups(%s, filter: {%s%s}) { %s } } } }'
+            % (args, WIN, filt, fields))
+def gwq(fields, args="limit: 1"):
+    return ('{ viewer { accounts(filter: {accountTag: "$account"}) { gatewayResolverQueriesAdaptiveGroups(%s, filter: {%s}) { %s } } } }'
+            % (args, WIN, fields))
+def ztop(dims, cols, filt=""):
+    return CFQ("/graphql", ZONE, cols + [("count", "Requests", "number")],
+             zq(f"count dimensions {{ {dims} }}", "limit: 10, orderBy: [count_DESC]", filt))
+SEC = ', securityAction_in: ["block", "challenge", "jschallenge", "managed_challenge"]'
+TUNNEL = CFQ("/accounts/$account/cfd_tunnel?is_deleted=false", "result", [("status", "Status", "string")])
+AUDIT = '/accounts/$account/audit_logs?since=${__from:date:iso}&before=${__to:date:iso}&per_page=1000'
+
+p, y = [], 0
+p += [
+    stat("Requests", 0, y, 4, CFQ("/graphql", ZONE, [("count", "Requests", "number")], zq("count")), BLUE),
+    stat("Bandwidth", 4, y, 4, CFQ("/graphql", ZONE, [("sum.edgeResponseBytes", "Bandwidth", "number")], zq("sum { edgeResponseBytes }")), BLUE, "bytes"),
+    stat("Blocked or challenged", 8, y, 4, CFQ("/graphql", ZONE, [("count", "Requests", "number")], zq("count", filt=SEC)), ORANGE),
+    stat("Tunnel", 12, y, 4, TUNNEL, GREEN, desc="The cloudflared tunnel WARP clients use to reach the homelab."),
+    stat("WARP DNS queries", 16, y, 4, CFQ("/graphql", GW, [("count", "Queries", "number")], gwq("count")), TEAL),
+    stat("Account changes", 20, y, 4, CFQ(AUDIT, '$count(result[actor.type != "system"])'), YELLOW,
+         desc="Changes made by people or API tokens. Cloudflare's own automatic changes are left out."),
+]
+p[3]["options"]["reduceOptions"]["fields"] = "/^Status$/"
+p[3]["fieldConfig"]["defaults"].update(noValue="Unknown", mappings=[{"type": "value", "options": {
+    "healthy": {"text": "Healthy", "color": GREEN}, "degraded": {"text": "Degraded", "color": ORANGE},
+    "down": {"text": "Down", "color": RED}, "inactive": {"text": "Inactive", "color": RED}}}])
+y += 4
+p.append(series("Requests by host", 0, y, 24, 8, [CFQ("/graphql", ZONE, [("dimensions.datetimeHour", "Time", "timestamp"),
+         ("dimensions.clientRequestHTTPHost", "Host", "string"), ("count", "Requests", "number")],
+         zq("count dimensions { datetimeHour clientRequestHTTPHost }", "limit: 10000, orderBy: [datetimeHour_ASC]"), "timeseries")],
+         draw="bars", stack=True, desc="Hourly, sampled by Cloudflare."))
+p[-1]["fieldConfig"]["defaults"]["displayName"] = "${__field.labels.Host}"
+y += 8
+p += [
+    top("Countries", 0, y, 8, 9, ztop("clientCountryName", [("dimensions.clientCountryName", "Country", "string")]), BLUE,
+        name="${__data.fields.Country}"),
+    donut("Response status", 8, y, 8, 9, [ztop("edgeResponseStatus", [("dimensions.edgeResponseStatus", "Status", "string")])],
+          name="${__data.fields.Status}"),
+    top("Blocked or challenged by", 16, y, 8, 9, ztop("securityAction securitySource", [("dimensions.securityAction", "Action", "string"),
+        ("dimensions.securitySource", "Source", "string")], SEC), ORANGE, name="${__data.fields.Source}: ${__data.fields.Action}"),
+]
+y += 9
+p += [
+    series("WARP DNS queries", 0, y, 12, 8, [CFQ("/graphql", GW, [("dimensions.datetimeHour", "Time", "timestamp"), ("count", "Queries", "number")],
+           gwq("count dimensions { datetimeHour }", "limit: 10000, orderBy: [datetimeHour_ASC]"), "timeseries")],
+           draw="bars", colors={"Queries": TEAL}, desc="DNS queries from devices on WARP, answered by Cloudflare Gateway."),
+    rows("Tunnel connections", 12, y, 12, 8, CFQ("/accounts/$account/cfd_tunnel?is_deleted=false", "result.0.connections",
+         [("opened_at", "Since", "timestamp"), ("colo_name", "Cloudflare site", "string"), ("origin_ip", "From", "string"),
+          ("client_version", "cloudflared", "string")]), ["Since", "Cloudflare site", "From", "cloudflared"]),
+]
+y += 8
+p.append(rows("Account changes", 0, y, 24, 10, CFQ(AUDIT, 'result[actor.type != "system"]',
+              [("when", "Time", "timestamp"), ("actor.email", "Who", "string"), ("interface", "Via", "string"),
+               ("action.type", "Action", "string"), ("resource.type", "Resource", "string"), ("newValueJson.name", "Name", "string")]),
+              ["Time", "Who", "Via", "Action", "Resource", "Name"]))
+y += 10
+p.append(rows("Zero Trust logins", 0, y, 24, 8, CFQ("/accounts/$account/access/logs/access_requests?since=${__from:date:iso}&until=${__to:date:iso}&limit=1000",
+              "result", [("created_at", "Time", "timestamp"), ("user_email", "User", "string"), ("app_domain", "App", "string"),
+                         ("action", "Action", "string"), ("allowed", "Allowed", "boolean"), ("country", "Country", "string"),
+                         ("ip_address", "IP", "string")]), ["Time", "User", "App", "Action", "Allowed", "Country", "IP"],
+              desc="WARP enrollments and Access logins. Cloudflare keeps 7 days."))
+dashboard("homelab-cloudflare", "Cloudflare", p, [cfvar("zone", "id"), cfvar("account", "account.id")], time="now-7d", refresh="5m",
+          desc="hectortoral.com zone traffic (the takeit apps; no homelab service is public), the WARP tunnel and account changes.")
 
 # ----------------------------------------------------------------------------------------- write
 if len(sys.argv) > 1 and sys.argv[1] == "dump":
