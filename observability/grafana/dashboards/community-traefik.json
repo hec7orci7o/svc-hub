@@ -1,5 +1,4 @@
 {
- "__elements": {},
  "annotations": {
   "list": [
    {
@@ -22,13 +21,24 @@
    }
   ]
  },
- "description": "Traefik Official Standalone Dashboard (MIT, github.com/traefik/traefik contrib/grafana), datasource pinned to Prometheus.",
+ "description": "Requests, latency and errors per entrypoint and service.",
  "editable": false,
  "fiscalYearStartMonth": 0,
- "gnetId": 17346,
  "graphTooltip": 0,
- "id": null,
- "links": [],
+ "links": [
+  {
+   "title": "Dashboards",
+   "type": "dashboards",
+   "tags": [
+    "homelab"
+   ],
+   "asDropdown": true,
+   "includeVars": false,
+   "keepTime": true,
+   "icon": "external link",
+   "targetBlank": false
+  }
+ ],
  "liveNow": false,
  "panels": [
   {
@@ -298,7 +308,7 @@
       "uid": "prometheus"
      },
      "editorMode": "code",
-     "expr": "(sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"0.3\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method) + \n sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"1.2\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)) / 2 / \n sum(rate(traefik_entrypoint_request_duration_seconds_count{code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)\n",
+     "expr": "(sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"0.25\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method) + \n sum(rate(traefik_entrypoint_request_duration_seconds_bucket{le=\"1.0\",code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)) / 2 / \n sum(rate(traefik_entrypoint_request_duration_seconds_count{code=\"200\",entrypoint=~\"$entrypoint\"}[$interval])) by (method)\n",
      "legendFormat": "{{method}}",
      "range": true,
      "refId": "A"
@@ -668,13 +678,13 @@
         "uid": "prometheus"
        },
        "editorMode": "code",
-       "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{le=\"1.2\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^-]+-[^-]+).*\"\n)",
+       "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{le=\"1.0\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^-]+-[^-]+).*\"\n)",
        "legendFormat": "{{service}}",
        "range": true,
        "refId": "A"
       }
      ],
-     "title": "Services failing SLO of 1200ms",
+     "title": "Services failing SLO of 1000ms",
      "type": "timeseries"
     },
     {
@@ -762,13 +772,13 @@
         "uid": "prometheus"
        },
        "editorMode": "code",
-       "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{le=\"0.3\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^-]+-[^-]+).*\"\n)",
+       "expr": "label_replace(\n  1 - (sum by (service)\n    (rate(traefik_service_request_duration_seconds_bucket{le=\"0.25\",service=~\"$service.*\"}[$interval])) / sum by (service) \n    (rate(traefik_service_request_duration_seconds_count{service=~\"$service.*\"}[$interval]))\n  ) > 0,\n  \"service\", \"$1\", \"service\", \"([^-]+-[^-]+).*\"\n)",
        "legendFormat": "{{service}}",
        "range": true,
        "refId": "A"
       }
      ],
-     "title": "Services failing SLO of 300ms",
+     "title": "Services failing SLO of 250ms",
      "type": "timeseries"
     }
    ],
@@ -1505,8 +1515,8 @@
  },
  "timepicker": {},
  "timezone": "",
- "title": "Traefik Official Standalone Dashboard",
+ "title": "Traefik",
  "uid": "n5bu_kv45",
- "version": 7,
+ "version": 1,
  "weekStart": ""
 }

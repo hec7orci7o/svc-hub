@@ -34,7 +34,7 @@
  },
  "panels": [
   {
-   "id": 36,
+   "id": 25,
    "title": "Blocked requests",
    "type": "stat",
    "datasource": {
@@ -97,7 +97,7 @@
    }
   },
   {
-   "id": 37,
+   "id": 26,
    "title": "Attacking IPs",
    "type": "stat",
    "datasource": {
@@ -160,7 +160,7 @@
    }
   },
   {
-   "id": 38,
+   "id": 27,
    "title": "Blocked, last hour",
    "type": "stat",
    "datasource": {
@@ -223,7 +223,7 @@
    }
   },
   {
-   "id": 39,
+   "id": 28,
    "title": "Blocked requests",
    "type": "timeseries",
    "datasource": {
@@ -282,7 +282,7 @@
    }
   },
   {
-   "id": 40,
+   "id": 29,
    "title": "Attack types",
    "type": "bargauge",
    "datasource": {
@@ -370,7 +370,7 @@
    }
   },
   {
-   "id": 41,
+   "id": 30,
    "title": "Attacking IPs",
    "type": "bargauge",
    "datasource": {
@@ -458,7 +458,7 @@
    }
   },
   {
-   "id": 42,
+   "id": 31,
    "title": "Blocks",
    "type": "logs",
    "datasource": {

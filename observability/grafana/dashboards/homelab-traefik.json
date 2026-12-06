@@ -67,7 +67,7 @@
  },
  "panels": [
   {
-   "id": 21,
+   "id": 10,
    "title": "Requests",
    "type": "stat",
    "datasource": {
@@ -127,7 +127,7 @@
    }
   },
   {
-   "id": 22,
+   "id": 11,
    "title": "Requests per second",
    "type": "stat",
    "datasource": {
@@ -188,7 +188,7 @@
    }
   },
   {
-   "id": 23,
+   "id": 12,
    "title": "Error rate (5xx)",
    "type": "stat",
    "datasource": {
@@ -257,7 +257,7 @@
    }
   },
   {
-   "id": 24,
+   "id": 13,
    "title": "Rejected (4xx)",
    "type": "stat",
    "datasource": {
@@ -326,7 +326,7 @@
    }
   },
   {
-   "id": 25,
+   "id": 14,
    "title": "p95 latency",
    "type": "stat",
    "datasource": {
@@ -395,7 +395,7 @@
    }
   },
   {
-   "id": 26,
+   "id": 15,
    "title": "Open connections",
    "type": "stat",
    "datasource": {
@@ -455,7 +455,7 @@
    }
   },
   {
-   "id": 27,
+   "id": 16,
    "title": "Requests by service",
    "type": "timeseries",
    "datasource": {
@@ -519,7 +519,7 @@
    }
   },
   {
-   "id": 28,
+   "id": 17,
    "title": "Status codes",
    "type": "piechart",
    "datasource": {
@@ -577,7 +577,7 @@
    }
   },
   {
-   "id": 29,
+   "id": 18,
    "title": "p95 latency by service",
    "type": "timeseries",
    "datasource": {
@@ -641,7 +641,7 @@
    }
   },
   {
-   "id": 30,
+   "id": 19,
    "title": "Errors by service",
    "type": "timeseries",
    "datasource": {
@@ -701,7 +701,7 @@
    }
   },
   {
-   "id": 31,
+   "id": 20,
    "title": "Slowest requests",
    "type": "table",
    "datasource": {
@@ -766,7 +766,7 @@
    }
   },
   {
-   "id": 32,
+   "id": 21,
    "title": "Failed requests",
    "type": "table",
    "datasource": {
@@ -831,7 +831,7 @@
    }
   },
   {
-   "id": 33,
+   "id": 22,
    "title": "Top clients",
    "type": "bargauge",
    "datasource": {
@@ -919,7 +919,7 @@
    }
   },
   {
-   "id": 34,
+   "id": 23,
    "title": "Most failing paths",
    "type": "bargauge",
    "datasource": {
@@ -1007,7 +1007,7 @@
    }
   },
   {
-   "id": 35,
+   "id": 24,
    "title": "Busiest services",
    "type": "bargauge",
    "datasource": {

@@ -60,7 +60,7 @@
  },
  "panels": [
   {
-   "id": 66,
+   "id": 44,
    "title": "Blocked packets",
    "type": "stat",
    "datasource": {
@@ -119,7 +119,7 @@
    }
   },
   {
-   "id": 67,
+   "id": 45,
    "title": "Sources",
    "type": "stat",
    "datasource": {
@@ -178,7 +178,7 @@
    }
   },
   {
-   "id": 68,
+   "id": 46,
    "title": "Ports targeted",
    "type": "stat",
    "datasource": {
@@ -237,7 +237,7 @@
    }
   },
   {
-   "id": 69,
+   "id": 47,
    "title": "Blocked packets by board",
    "type": "timeseries",
    "datasource": {
@@ -296,7 +296,7 @@
    }
   },
   {
-   "id": 70,
+   "id": 48,
    "title": "Sources",
    "type": "bargauge",
    "datasource": {
@@ -384,7 +384,7 @@
    }
   },
   {
-   "id": 71,
+   "id": 49,
    "title": "Target ports",
    "type": "bargauge",
    "datasource": {
@@ -472,7 +472,7 @@
    }
   },
   {
-   "id": 72,
+   "id": 50,
    "title": "Source to board",
    "type": "bargauge",
    "datasource": {
@@ -559,7 +559,7 @@
    }
   },
   {
-   "id": 73,
+   "id": 51,
    "title": "Blocked packets",
    "type": "logs",
    "datasource": {

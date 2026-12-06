@@ -1,7 +1,7 @@
 {
  "uid": "homelab-changes",
  "title": "System changes",
- "description": "auditd, apt and systemd on every board. Sunday 05:00 is the weekly update run.",
+ "description": "auditd, apt, systemd and sudo on every board. Sunday 05:00 is the weekly update run.",
  "tags": [
   "homelab"
  ],
@@ -60,7 +60,7 @@
  },
  "panels": [
   {
-   "id": 74,
+   "id": 52,
    "title": "Critical file changes",
    "type": "stat",
    "datasource": {
@@ -119,7 +119,7 @@
    }
   },
   {
-   "id": 75,
+   "id": 53,
    "title": "Package changes",
    "type": "stat",
    "datasource": {
@@ -178,7 +178,7 @@
    }
   },
   {
-   "id": 76,
+   "id": 54,
    "title": "Service failures and OOM",
    "type": "stat",
    "datasource": {
@@ -241,7 +241,7 @@
    }
   },
   {
-   "id": 77,
+   "id": 55,
    "title": "Account lockouts",
    "type": "stat",
    "datasource": {
@@ -304,7 +304,7 @@
    }
   },
   {
-   "id": 78,
+   "id": 56,
    "title": "Changes",
    "type": "timeseries",
    "datasource": {
@@ -429,7 +429,7 @@
    }
   },
   {
-   "id": 79,
+   "id": 57,
    "title": "Critical file changes",
    "type": "logs",
    "datasource": {
@@ -465,7 +465,7 @@
    }
   },
   {
-   "id": 80,
+   "id": 58,
    "title": "Package changes",
    "type": "logs",
    "datasource": {
@@ -501,7 +501,7 @@
    }
   },
   {
-   "id": 81,
+   "id": 59,
    "title": "Service failures and OOM",
    "type": "logs",
    "datasource": {
@@ -523,6 +523,130 @@
       "uid": "loki"
      },
      "expr": "{job=\"journal\", host=~\"$host\", ident=~\"systemd|kernel\"} |~ `(Failed with result|Out of memory: Killed process|segfault at|Kernel panic)`",
+     "queryType": "range"
+    }
+   ],
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true,
+    "dedupStrategy": "none",
+    "prettifyLogMessage": false,
+    "showLabels": false
+   }
+  },
+  {
+   "id": 60,
+   "title": "sudo programs",
+   "type": "bargauge",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 8,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "topk(10, sum by (cmd) (count_over_time({job=\"journal\", host=~\"$host\", ident=\"sudo\"} |= \"COMMAND=\" | regexp `^(?P<user>\\S+) :.*USER=(?P<as>\\S+) ; COMMAND=(?P<cmd>\\S+)(?P<args>.*)$` | cmd != \"\" [$__range])))",
+     "queryType": "instant",
+     "legendFormat": "{{cmd}}"
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "valueMode": "color",
+    "namePlacement": "left",
+    "showUnfilled": true,
+    "sizing": "manual",
+    "minVizHeight": 18,
+    "maxVizHeight": 24,
+    "text": {
+     "titleSize": 12,
+     "valueSize": 14
+    },
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": true
+    }
+   },
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #A",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "displayName": "${__data.fields.cmd}",
+     "unit": "short",
+     "min": 0,
+     "noValue": "None",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#5794F2"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byType",
+       "options": "string"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 61,
+   "title": "sudo commands",
+   "type": "logs",
+   "datasource": {
+    "type": "loki",
+    "uid": "loki"
+   },
+   "description": "",
+   "gridPos": {
+    "x": 8,
+    "y": 32,
+    "w": 16,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "expr": "{job=\"journal\", host=~\"$host\", ident=\"sudo\"} |= \"COMMAND=\" | regexp `^(?P<user>\\S+) :.*USER=(?P<as>\\S+) ; COMMAND=(?P<cmd>\\S+)(?P<args>.*)$` | line_format `{{.host}}  {{.user}} as {{.as}}: {{.cmd}}{{.args}}`",
      "queryType": "range"
     }
    ],

@@ -234,64 +234,7 @@ p.append(series("Response time", 0, y, 24, 9, [P('max by (service) (probe_durati
                 legend_right=True))
 dashboard("homelab-services", "Services", p, desc="Every web UI checked once a minute through Traefik, plus Minecraft and DNS.")
 
-# ----------------------------------------------------------------------------------------- Raspberry Pis
-CPU = '1 - avg by (host) (rate(node_cpu_seconds_total{mode="idle", host=~"$host"}[$__rate_interval]))'
-MEM = '1 - node_memory_MemAvailable_bytes{host=~"$host"} / node_memory_MemTotal_bytes{host=~"$host"}'
-DISK = '1 - node_filesystem_avail_bytes{mountpoint="/", host=~"$host"} / node_filesystem_size_bytes{mountpoint="/", host=~"$host"}'
-TEMP = 'max by (host) (node_thermal_zone_temp{host=~"$host"})'
-p, y = [], 0
-p.append(table("Boards", 0, y, 24, 8, [
-    ("CPU", CPU.replace("$__rate_interval", "5m"), "percentunit", GAUGE, steps(GREEN, 0.9, 0.7), None),
-    ("Temperature", TEMP, "celsius", COLOR_TEXT, steps(GREEN, 80, 70), None),
-    ("Memory", f"max by (host) ({MEM})", "percentunit", GAUGE, steps(GREEN, 0.9, 0.75), None),
-    ("Disk", f"max by (host) ({DISK})", "percentunit", GAUGE, steps(GREEN, 0.85, 0.7), None),
-    ("Load", 'max by (host) (node_load5{host=~"$host"})', "short", COLOR_TEXT, steps(GREEN, 4, 3), None),
-    ("Uptime", 'max by (host) (time() - node_boot_time_seconds{host=~"$host"})', "s", COLOR_TEXT, None, None),
-    ("Containers", 'count by (host) (container_last_seen{name!="", host=~"$host"})', "short", COLOR_TEXT, None, None),
-], "host", sort=("host", False)))
-y += 8
-p += [
-    series("CPU", 0, y, 12, 8, [P(CPU, "{{host}}")], "percentunit", maxv=1),
-    series("Temperature", 12, y, 12, 8, [P(TEMP, "{{host}}")], "celsius", desc="Raspberry Pi throttles at 85 °C."),
-]
-y += 8
-p += [
-    series("Memory used", 0, y, 12, 8, [P(f"max by (host) ({MEM})", "{{host}}")], "percentunit", maxv=1),
-    series("Network", 12, y, 12, 8, [
-        P('sum by (host) (rate(node_network_receive_bytes_total{host=~"$host"}[$__rate_interval]))', "{{host}} in"),
-        P('-sum by (host) (rate(node_network_transmit_bytes_total{host=~"$host"}[$__rate_interval]))', "{{host}} out")],
-        "Bps"),
-]
-y += 8
-p += [
-    series("Disk I/O", 0, y, 12, 8, [
-        P('sum by (host) (rate(node_disk_read_bytes_total{host=~"$host"}[$__rate_interval]))', "{{host}} read"),
-        P('-sum by (host) (rate(node_disk_written_bytes_total{host=~"$host"}[$__rate_interval]))', "{{host}} write")], "Bps"),
-    series("Load, 5 min", 12, y, 12, 8, [P('max by (host) (node_load5{host=~"$host"})', "{{host}}")], "short", desc="4 cores per board."),
-]
-dashboard("homelab-boards", "Raspberry Pis", p, [HOST_PROM], time="now-6h",
-          links=[("All metrics of one board", "/d/rYdddlPWk")])
-
-# ----------------------------------------------------------------------------------------- Docker
-C = 'name!="", host=~"$host"'
-p, y = [], 0
-p.append(table("Containers", 0, y, 24, 12, [
-    ("CPU", f'sum by (name, host) (rate(container_cpu_usage_seconds_total{{{C}}}[5m]))', "percentunit", COLOR_TEXT, steps(GREEN, 1, 0.5), None),
-    ("Memory", f'sum by (name, host) (container_memory_working_set_bytes{{{C}}})', "bytes", COLOR_TEXT, steps(GREEN, 2e9, 1e9), None),
-    ("Running for", f'max by (name, host) (time() - container_start_time_seconds{{{C}}})', "s", COLOR_TEXT, None, None),
-    ("Restarts, 24 h", f'max by (name, host) (changes(container_start_time_seconds{{{C}}}[24h]))', "short", COLOR_TEXT, steps(GREEN, 3, 1), None),
-], "name", sort=("Memory", True), extra_keys=("host",)))
-y += 12
-p += [
-    series("CPU by container", 0, y, 12, 9, [P(f'topk(10, sum by (name) (rate(container_cpu_usage_seconds_total{{{C}}}[$__rate_interval])))', "{{name}}")],
-           "percentunit", legend_right=True, desc="1 = one full core."),
-    series("Memory by container", 12, y, 12, 9, [P(f'topk(10, sum by (name) (container_memory_working_set_bytes{{{C}}}))', "{{name}}")],
-           "bytes", legend_right=True),
-]
-y += 9
-p.append(series("Memory by board", 0, y, 24, 7, [P(f'sum by (host) (container_memory_working_set_bytes{{{C}}})', "{{host}}")],
-                "bytes", stack=True, draw="bars"))
-dashboard("homelab-docker", "Docker", p, [HOST_PROM], time="now-6h")
+# Raspberry Pis and Docker: community-boards.json and community-docker.json (community.py).
 
 # ----------------------------------------------------------------------------------------- Traefik
 S = 'service=~"$service"'
@@ -397,39 +340,9 @@ p += [
 ]
 dashboard("homelab-dns", "AdGuard Home", p, time="now-24h", desc="DNS queries from AdGuard Home's query log.")
 
-# ----------------------------------------------------------------------------------------- SSH and sudo
-J = '{job="journal", %s, ident="%s"}'
-AUTH_OK = (J % (H, "sshd-session")) + r' |~ `^Accepted \S+ for`'
-AUTH_FAIL = (J % (H, "sshd-session")) + r' |~ `^(Failed \S+ for|Invalid user)`'
-SUDO = (J % (H, "sudo")) + ' |= "COMMAND="'
-RX_OK = r'| regexp `Accepted (?P<method>\S+) for (?P<user>\S+) from (?P<src>\S+) port \d+ \S+(: (?P<key>.*))?`'
-RX_FAIL = r'| regexp `(?:for|user) (?:invalid user )?(?P<user>\S+) from (?P<src>\S+)`'
-RX_SUDO = r'| regexp `^(?P<user>\S+) :.*USER=(?P<as>\S+) ; COMMAND=(?P<cmd>\S+)(?P<args>.*)$`'
-p, y = [], 0
-p += [
-    stat("Logins", 0, y, 6, L(cnt(AUTH_OK, rng="$__range"), instant=True), GREEN),
-    stat("Failed logins", 6, y, 6, L(cnt(AUTH_FAIL, rng="$__range"), instant=True), GREEN, bad=1),
-    stat("sudo commands", 12, y, 6, L(cnt(SUDO, rng="$__range"), instant=True), BLUE),
-    stat("Users", 18, y, 6, L(f'count(sum by (user) (count_over_time({AUTH_OK} {RX_OK} [$__range])))', instant=True), BLUE),
-]
-y += 4
-p.append(series("Logins", 0, y, 24, 8, [L(cnt(AUTH_OK), "Accepted"), L(cnt(AUTH_FAIL), "Failed")], draw="bars", stack=True,
-                colors={"Accepted": GREEN, "Failed": RED}))
-y += 8
-p += [
-    top("By user and source", 0, y, 8, 9, L(f'topk(10, sum by (user, src) (count_over_time({AUTH_OK} {RX_OK} [$__range])))', "{{user}} from {{src}}", instant=True), GREEN),
-    top("Failed, by source", 8, y, 8, 9, L(f'topk(10, sum by (src) (count_over_time({AUTH_FAIL} {RX_FAIL} [$__range])))', "{{src}}", instant=True), RED),
-    top("By board", 16, y, 8, 9, L(f'sum by (host) (count_over_time({AUTH_OK} [$__range]))', "{{host}}", instant=True), TEAL),
-]
-y += 9
-p += [
-    top("Top sudo programs", 0, y, 8, 10, L(f'topk(10, sum by (cmd) (count_over_time({SUDO} {RX_SUDO} | cmd != "" [$__range])))', "{{cmd}}", instant=True), BLUE),
-    logs("Recent logins", 8, y, 16, 10, [L(f'{AUTH_OK} {RX_OK} | line_format `{{{{.host}}}}  {{{{.user}}}} from {{{{.src}}}} ({{{{.method}}}})`')]),
-]
-y += 10
-p.append(logs("Recent sudo commands", 0, y, 24, 10, [L(f'{SUDO} {RX_SUDO} | line_format `{{{{.host}}}}  {{{{.user}}}} as {{{{.as}}}}: {{{{.cmd}}}}{{{{.args}}}}`')]))
-dashboard("homelab-ssh", "SSH and sudo", p, [HOST_LOKI])
+# SSH: community-ssh.json (community.py). sudo is in System changes.
 
+J = '{job="journal", %s, ident="%s"}'
 # ----------------------------------------------------------------------------------------- UFW firewall
 FW = (J % (H, "kernel")) + r' |= "UFW BLOCK" !~ `DST=(224\.|239\.|255\.255|ff0)`'
 RX_FW = r'| regexp `IN=(?P<in>\S*) .*SRC=(?P<src>\S+) DST=(?P<dst>\S+).*PROTO=(?P<proto>\S+)( SPT=\S+ DPT=(?P<dpt>\d+))?`'
@@ -476,8 +389,15 @@ p += [
 ]
 y += 11
 p.append(logs("Service failures and OOM", 0, y, 24, 9, [L(SYSERR)]))
+y += 9
+SUDO = '{job="journal", %s, ident="sudo"} |= "COMMAND="' % H
+RX_SUDO = r'| regexp `^(?P<user>\S+) :.*USER=(?P<as>\S+) ; COMMAND=(?P<cmd>\S+)(?P<args>.*)$`'
+p += [
+    top("sudo programs", 0, y, 8, 10, L(f'topk(10, sum by (cmd) (count_over_time({SUDO} {RX_SUDO} | cmd != "" [$__range])))', "{{cmd}}", instant=True), BLUE),
+    logs("sudo commands", 8, y, 16, 10, [L(f'{SUDO} {RX_SUDO} | line_format `{{{{.host}}}}  {{{{.user}}}} as {{{{.as}}}}: {{{{.cmd}}}}{{{{.args}}}}`')]),
+]
 dashboard("homelab-changes", "System changes", p, [HOST_LOKI], time="now-7d", refresh="5m",
-          desc="auditd, apt and systemd on every board. Sunday 05:00 is the weekly update run.")
+          desc="auditd, apt, systemd and sudo on every board. Sunday 05:00 is the weekly update run.")
 
 # ----------------------------------------------------------------------------------------- Minecraft
 MC = 'host="ares", name=~".*minecraft.*"'
