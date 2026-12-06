@@ -1,8 +1,9 @@
 # Grafana Alloy, one stack per board (see alloy.toml): logs to Loki, metrics to Prometheus.
 # Read-only mounts; no published port (host network, UI on 127.0.0.1 only). Lab boards push through
 # Traefik on hermes (their only way to atlas), so the push hostnames are pinned to hermes's VLAN address.
-# Tradeoff: docker.sock and containerd.sock (container names for cAdvisor) and the host's / are readable here, so this
-# container is as trusted as root on the board. It accepts no inbound connections.
+# Tradeoff: docker.sock and containerd.sock (cAdvisor needs both to name containers) make this
+# container as trusted as root on the board. It accepts no inbound connections and the host's files
+# are not mounted (only /var/log, the journal and an empty dir for disk usage).
 services:
   alloy:
     image: grafana/alloy:v1.22.0
@@ -26,9 +27,8 @@ services:
       # Alloy loads every *.alloy in /etc/alloy/conf: the shared config plus this board's extra file.
       - ./config.alloy:/etc/alloy/conf/config.alloy:ro
       - ./${ALLOY_EXTRA:-none.alloy}:/etc/alloy/conf/extra.alloy:ro
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/host/root:ro,rslave
+      # An empty dir on the root filesystem: enough for disk usage of "/" without exposing its files.
+      - /var/lib/alloy-rootfs:/host/root:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro   # cAdvisor's docker factory needs it
       - /var/lib/docker:/var/lib/docker:ro

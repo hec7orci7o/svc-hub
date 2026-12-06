@@ -74,16 +74,12 @@ prometheus.remote_write "default" {
   external_labels = { host = sys.env("HOST") }
 }
 
-// node_exporter, reading the host through /host/* (network stats are the host's: network_mode host).
+// node_exporter. /proc and /sys inside the container already show the board's CPU, memory, disks,
+// temperature and (network_mode host) interfaces. Disk usage: only "/", via the empty dir at /host/root.
 prometheus.exporter.unix "node" {
-  procfs_path = "/host/proc"
-  sysfs_path  = "/host/sys"
   rootfs_path = "/host/root"
-  udev_data_path = "/host/root/run/udev/data"
   filesystem {
-    // snap squashfs mounts always read 100% full; overlay/tmpfs belong to containers and RAM.
-    fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|ramfs|rpc_pipefs|securityfs|squashfs|sysfs|tmpfs|tracefs)$"
-    mount_points_exclude = "^/(dev|proc|run|sys|snap|var/lib/docker/.+|var/snap/.+)($|/)"
+    mount_points_exclude = "^/.+"
   }
   netdev {
     device_exclude = "^(veth.*|br-.*|docker0|lo)$"
