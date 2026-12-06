@@ -61,7 +61,7 @@ def node_full(d):
 
 # ------------------------------------------------------------------------------------------- Traefik
 def traefik(d):
-    d = common(d, "n5bu_kv45", "Traefik", PROM, "Requests, latency and errors per entrypoint and service.")
+    d = common(d, "n5bu_kv45", "Traefik metrics", PROM, "Requests, latency and errors per entrypoint and service.")
     # Traefik here records buckets 0.025 … 10 s, not the default 0.3/1.2: Apdex and SLO panels use 0.25 and 1.0 s.
     return strings(d, lambda s: s.replace('le="0.3"', 'le="0.25"').replace('le="1.2"', 'le="1.0"')
                    .replace("SLO of 300ms", "SLO of 250ms").replace("SLO of 1200ms", "SLO of 1000ms"))

@@ -282,7 +282,7 @@ p += [
     top("Busiest services", 16, y, 8, 9, P(f'topk(10, sum by (service) (increase({REQ}[$__range])))', "{{service}}", instant=True), TEAL),
 ]
 dashboard("homelab-traefik", "Traefik", p, [var("service", "Service", PROM, "label_values(traefik_service_requests_total, service)")],
-          time="now-6h", links=[("Traefik official dashboard", "/d/n5bu_kv45")])
+          time="now-6h", links=[("Traefik metrics", "/d/n5bu_kv45")])
 
 # ----------------------------------------------------------------------------------------- CrowdSec WAF
 WAF = '{job="journal", ident="crowdsec"} |= "alert :"'

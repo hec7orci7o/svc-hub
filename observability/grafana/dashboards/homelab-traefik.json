@@ -29,7 +29,7 @@
    "targetBlank": false
   },
   {
-   "title": "Traefik official dashboard",
+   "title": "Traefik metrics",
    "url": "/d/n5bu_kv45",
    "type": "link",
    "icon": "dashboard",
