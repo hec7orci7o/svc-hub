@@ -138,6 +138,7 @@ def table(title, x, y, w, h, cols, key, desc="", sort=None, extra_keys=()):
     """One row per `key` label, one column per instant query. cols: (name, expr, unit, cell, thresholds|None, mappings|None)."""
     p = base(title, "table", x, y, w, h, [P(e, instant=True, table=True) for _, e, *_ in cols], desc)
     rename = {f"Value #{chr(65 + i)}": c[0] for i, c in enumerate(cols)}
+    if len(cols) == 1: rename["Value"] = cols[0][0]  # a single query's column has no #A suffix
     order = {key: 0, **{k: i + 1 for i, k in enumerate(extra_keys)}}
     order.update({c[0]: len(order) + i for i, c in enumerate(cols)})
     p["transformations"] = [{"id": "merge", "options": {}},
@@ -254,7 +255,7 @@ def alerts(title, x, y, w, h):
 # ----------------------------------------------------------------------------------------- Services
 # Every service at a glance, then the one picked in Service in depth: checks, Traefik traffic, containers and
 # logs. Each service check carries its compose project and Traefik router (alloy/hermes.alloy), which join them.
-UP = 'probe_success{check="up"}'
+UP = 'probe_success{check="up", project!=""}'  # checks recorded before the project label existed would be duplicate table rows
 SV = 'service="$service"'
 RT = 'service="$router"'
 CP = 'container_label_com_docker_compose_project="$project", name!=""'
@@ -266,24 +267,24 @@ p = [
     stat("Published online", 8, 1, 4, P('sum(probe_success{check="public-dns"})', instant=True), GREEN, bad=1,
          desc="Hostnames that resolve in public DNS (1.1.1.1). Router port forwards can't be seen from inside the LAN."),
     stat("Slowest response", 12, 1, 4, P('max(probe_duration_seconds{check="up"})', instant=True), GREEN, "s", warn=1, bad=3, decimals=2),
-    stat("Uptime, 7 days", 16, 1, 4, P(f'avg(avg_over_time({UP}[7d]))', instant=True), GREEN, "percentunit", warn=0.999, bad=0.99,
+    stat("Uptime, 7 days", 16, 1, 4, P('avg(avg_over_time(probe_success{check="up"}[7d]))', instant=True), GREEN, "percentunit", warn=0.999, bad=0.99,
          invert=True, decimals=2),
     stat("Certificate expires in", 20, 1, 4, P('min(traefik_tls_certs_not_after) - time()', instant=True), GREEN, "s",
          warn=21 * 86400, bad=7 * 86400, invert=True),
-    alerts("Firing alerts", 0, 5, 8, 12),
+    alerts("Firing alerts", 0, 5, 8, 15),
 ]
-svc = table("Services", 8, 5, 16, 12, [
+svc = table("Services", 8, 5, 16, 15, [
     ("Status", f'max by (service, project) ({UP})', "none", COLOR_TEXT, None, UPDOWN),
-    ("Response time", 'max by (service, project) (probe_duration_seconds{check="up"})', "s", COLOR_TEXT, steps(GREEN, 3, 1), None),
+    ("Response time", 'max by (service, project) (probe_duration_seconds{check="up", project!=""})', "s", COLOR_TEXT, steps(GREEN, 3, 1), None),
     ("Uptime, 24 h", f'avg by (service, project) (avg_over_time({UP}[24h]))', "percentunit", COLOR_TEXT, steps(GREEN, 0.99, 0.999, invert=True), None),
-    ("Exposure", 'max by (service, project) (probe_success{check="public-dns"})', "none", COLOR_TEXT, None, PUBLIC),
+    ("Exposure", 'max by (service, project) (probe_success{check="public-dns", project!=""})', "none", COLOR_TEXT, None, PUBLIC),
 ], "service", sort=("Service", False), extra_keys=("project",))
 svc["transformations"][1]["options"]["renameByName"]["service"] = "Service"
 svc["fieldConfig"]["overrides"] += [
     {"matcher": {"id": "byName", "options": "project"}, "properties": [{"id": "custom.hidden", "value": True}]},
     {"matcher": {"id": "byName", "options": "Service"}, "properties": [{"id": "links", "value": [
         {"title": "Show ${__value.text}", "url": "/d/homelab-services?var-project=${__data.fields.project}&${__url_time_range}"}]}]}]
-p += [svc, timeline("Availability", 0, 17, 24, 8, P(f'max by (service) ({UP})', "{{service}}"))]
+p += [svc, timeline("Availability", 0, 20, 24, 8, P('max by (service) (probe_success{check="up"})', "{{service}}"))]
 panels_s, y = section("All services", p, 0)
 
 one = [
@@ -292,12 +293,12 @@ one = [
     stat("Uptime, 7 days", 6, 0, 3, P(f'avg(avg_over_time(probe_success{{{SV}, check="up"}}[7d]))', instant=True), GREEN, "percentunit",
          warn=0.999, bad=0.99, invert=True, decimals=2),
     stat("Exposure", 9, 0, 3, P(f'max(probe_success{{{SV}, check="public-dns"}})', instant=True), GREEN),
-    stat("Requests per second", 12, 0, 3, P(f'sum(rate({REQ_S}[5m]))', instant=True), BLUE, "reqps", decimals=2),
-    stat("Error rate (5xx)", 15, 0, 3, P(f'sum(rate(traefik_service_requests_total{{code=~"5..", {RT}}}[$__range])) / sum(rate({REQ_S}[$__range]))',
+    stat("Requests", 12, 0, 3, P(f'sum(rate({REQ_S}[5m]))', instant=True), BLUE, "reqps", decimals=2),
+    stat("Error rate (5xx)", 15, 0, 3, P(f'(sum(rate(traefik_service_requests_total{{code=~"5..", {RT}}}[$__range])) or vector(0)) / sum(rate({REQ_S}[$__range]))',
                                         instant=True), GREEN, "percentunit", warn=0.01, bad=0.05, decimals=2),
     stat("p95 latency", 18, 0, 3, P(f'histogram_quantile(0.95, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{{{RT}}}[$__range])))',
                                    instant=True), GREEN, "s", warn=0.5, bad=2, decimals=2),
-    stat("Container restarts", 21, 0, 3, P(f'sum(changes(container_start_time_seconds{{{CP}}}[$__range]))', instant=True), GREEN, warn=1),
+    stat("Restarts", 21, 0, 3, P(f'sum(max by (name) (changes(container_start_time_seconds{{{CP}}}[$__range])))', instant=True), GREEN, warn=1),
 ]
 for i, maps in ((0, UPDOWN), (3, PUBLIC)):
     one[i]["fieldConfig"]["defaults"].update(mappings=maps, noValue="None")
@@ -516,7 +517,7 @@ strip = [
     stat("Firewall blocks", 8, 0, 4, L(cnt(FW, rng="$__range"), instant=True), PURPLE),
     stat("Service failures and OOM", 12, 0, 4, L(cnt(SYSERR, rng="$__range"), instant=True), GREEN, bad=1),
     stat("Package changes", 16, 0, 4, L(cnt(PKG, rng="$__range"), instant=True), BLUE),
-    stat("Container restarts", 20, 0, 4, P(f'sum({RESTARTS})', instant=True), GREEN, warn=1),
+    stat("Container restarts", 20, 0, 4, P(f'sum(max by (name) ({RESTARTS}))', instant=True), GREEN, warn=1),
 ]
 detail = next(p for p in B["panels"] if p["type"] == "row" and p.get("collapsed"))["panels"]
 place(detail, 4)

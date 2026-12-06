@@ -1335,6 +1335,7 @@
       },
       "renameByName": {
        "Value #A": "Restarts",
+       "Value": "Restarts",
        "name": "Container",
        "instance": "Board"
       },
@@ -2691,7 +2692,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(changes(container_start_time_seconds{instance=~\"$instance\", name!=\"\"}[$__range]))",
+     "expr": "sum(max by (name) (changes(container_start_time_seconds{instance=~\"$instance\", name!=\"\"}[$__range])))",
      "instant": true,
      "range": false
     }
