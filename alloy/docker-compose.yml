@@ -31,6 +31,7 @@ services:
       - /var/lib/alloy-rootfs:/host/root:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro   # cAdvisor's docker factory needs it
+      - /var/lib/docker/image:/var/lib/docker/image:ro   # layer ids only, no volume data
       # hermes: AdGuard's query log (ALLOY_EXTRA_DIR); other boards mount the journal dir again, unused.
       - ${ALLOY_EXTRA_DIR:-/run/log/journal}:/extra:ro
       - /var/log:/var/log:ro
