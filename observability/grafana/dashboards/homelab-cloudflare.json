@@ -1160,11 +1160,6 @@
        "type": "string"
       },
       {
-       "selector": "interface",
-       "text": "Via",
-       "type": "string"
-      },
-      {
        "selector": "action.type",
        "text": "Action",
        "type": "string"
@@ -1192,10 +1187,9 @@
       "indexByName": {
        "Time": 0,
        "Who": 1,
-       "Via": 2,
-       "Action": 3,
-       "Resource": 4,
-       "Name": 5
+       "Action": 2,
+       "Resource": 3,
+       "Name": 4
       }
      }
     }

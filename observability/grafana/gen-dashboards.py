@@ -563,9 +563,9 @@ p += [
 ]
 y += 8
 p.append(rows("Account changes", 0, y, 24, 10, CFQ(AUDIT, 'result[actor.type != "system"]',
-              [("when", "Time", "timestamp"), ("actor.email", "Who", "string"), ("interface", "Via", "string"),
-               ("action.type", "Action", "string"), ("resource.type", "Resource", "string"), ("newValueJson.name", "Name", "string")]),
-              ["Time", "Who", "Via", "Action", "Resource", "Name"]))
+              [("when", "Time", "timestamp"), ("actor.email", "Who", "string"), ("action.type", "Action", "string"),
+               ("resource.type", "Resource", "string"), ("newValueJson.name", "Name", "string")]),
+              ["Time", "Who", "Action", "Resource", "Name"]))
 y += 10
 p.append(rows("Zero Trust logins", 0, y, 24, 8, CFQ("/accounts/$account/access/logs/access_requests?since=${__from:date:iso}&until=${__to:date:iso}&limit=1000",
               "result", [("created_at", "Time", "timestamp"), ("user_email", "User", "string"), ("app_domain", "App", "string"),
