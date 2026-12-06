@@ -11,6 +11,8 @@ prometheus.scrape "traefik" {
 // check="up": the service answers (web UIs through Traefik, Minecraft over TCP, AdGuard over DNS).
 // check="public-dns": 1 when the hostname resolves in public DNS (1.1.1.1), i.e. it is published on
 // the internet; 0 when it only exists on the LAN (AdGuard rewrite).
+// project (its compose project) and router (its Traefik service, empty when not behind Traefik) let the
+// Services dashboard show a service's containers and Traefik traffic next to its checks.
 prometheus.exporter.blackbox "services" {
   config = `
 modules:
@@ -165,169 +167,169 @@ modules:
     name    = "AdGuard Home"
     address = "https://adguard.hectortoral.com/"
     module  = "http"
-    labels  = { service = "AdGuard Home", check = "up" }
+    labels  = { service = "AdGuard Home", check = "up", project = "adguard", router = "adguard@file" }
   }
   target {
     name    = "BloodHound"
     address = "https://bloodhound.hectortoral.com/ui/"
     module  = "http"
-    labels  = { service = "BloodHound", check = "up" }
+    labels  = { service = "BloodHound", check = "up", project = "bloodhound-ce", router = "bloodhound@file" }
   }
   target {
     name    = "Grafana"
     address = "https://grafana.hectortoral.com/api/health"
     module  = "http"
-    labels  = { service = "Grafana", check = "up" }
+    labels  = { service = "Grafana", check = "up", project = "observability", router = "grafana@file" }
   }
   target {
     name    = "Home Assistant"
     address = "https://home-assistant.hectortoral.com/"
     module  = "http"
-    labels  = { service = "Home Assistant", check = "up" }
+    labels  = { service = "Home Assistant", check = "up", project = "home-assistant", router = "home-assistant@file" }
   }
   target {
     name    = "Homepage"
     address = "https://home.hectortoral.com/"
     module  = "http"
-    labels  = { service = "Homepage", check = "up" }
+    labels  = { service = "Homepage", check = "up", project = "homepage", router = "home@file" }
   }
   target {
     name    = "Infisical"
     address = "https://infisical.hectortoral.com/api/status"
     module  = "http"
-    labels  = { service = "Infisical", check = "up" }
+    labels  = { service = "Infisical", check = "up", project = "infisical", router = "infisical@file" }
   }
   target {
     name    = "Komodo"
     address = "https://komodo.hectortoral.com/"
     module  = "http"
-    labels  = { service = "Komodo", check = "up" }
+    labels  = { service = "Komodo", check = "up", project = "core", router = "komodo@file" }
   }
   target {
     name    = "n8n"
     address = "https://n8n.hectortoral.com/healthz"
     module  = "http"
-    labels  = { service = "n8n", check = "up" }
+    labels  = { service = "n8n", check = "up", project = "n8n", router = "n8n@file" }
   }
   target {
     name    = "Nod"
     address = "https://nod.hectortoral.com/"
     module  = "http"
-    labels  = { service = "Nod", check = "up" }
+    labels  = { service = "Nod", check = "up", project = "nod", router = "nod@file" }
   }
   target {
     name    = "OpenGym"
     address = "https://opengym.hectortoral.com/"
     module  = "http"
-    labels  = { service = "OpenGym", check = "up" }
+    labels  = { service = "OpenGym", check = "up", project = "opengym", router = "opengym@file" }
   }
   target {
     name    = "Semaphore"
     address = "https://semaphore.hectortoral.com/api/ping"
     module  = "http"
-    labels  = { service = "Semaphore", check = "up" }
+    labels  = { service = "Semaphore", check = "up", project = "semaphore", router = "semaphore@file" }
   }
   target {
     name    = "SysReptor"
     address = "https://sysreptor.hectortoral.com/"
     module  = "http"
-    labels  = { service = "SysReptor", check = "up" }
+    labels  = { service = "SysReptor", check = "up", project = "sysreptor", router = "sysreptor@file" }
   }
   target {
     name    = "Trek"
     address = "https://trek.hectortoral.com/"
     module  = "http"
-    labels  = { service = "Trek", check = "up" }
+    labels  = { service = "Trek", check = "up", project = "trek", router = "trek@file" }
   }
   target {
     name    = "Minecraft"
     address = "10.0.10.54:25565"
     module  = "tcp"
-    labels  = { service = "Minecraft", check = "up" }
+    labels  = { service = "Minecraft", check = "up", project = "minecraft", router = "" }
   }
   target {
     name    = "DNS"
     address = "192.168.1.53:53"
     module  = "dns"
-    labels  = { service = "DNS", check = "up" }
+    labels  = { service = "DNS", check = "up", project = "adguard", router = "" }
   }
   target {
     name    = "AdGuard Home public"
     address = "1.1.1.1:53"
     module  = "public_adguard"
-    labels  = { service = "AdGuard Home", check = "public-dns" }
+    labels  = { service = "AdGuard Home", check = "public-dns", project = "adguard", router = "adguard@file" }
   }
   target {
     name    = "BloodHound public"
     address = "1.1.1.1:53"
     module  = "public_bloodhound"
-    labels  = { service = "BloodHound", check = "public-dns" }
+    labels  = { service = "BloodHound", check = "public-dns", project = "bloodhound-ce", router = "bloodhound@file" }
   }
   target {
     name    = "Grafana public"
     address = "1.1.1.1:53"
     module  = "public_grafana"
-    labels  = { service = "Grafana", check = "public-dns" }
+    labels  = { service = "Grafana", check = "public-dns", project = "observability", router = "grafana@file" }
   }
   target {
     name    = "Home Assistant public"
     address = "1.1.1.1:53"
     module  = "public_home_assistant"
-    labels  = { service = "Home Assistant", check = "public-dns" }
+    labels  = { service = "Home Assistant", check = "public-dns", project = "home-assistant", router = "home-assistant@file" }
   }
   target {
     name    = "Homepage public"
     address = "1.1.1.1:53"
     module  = "public_home"
-    labels  = { service = "Homepage", check = "public-dns" }
+    labels  = { service = "Homepage", check = "public-dns", project = "homepage", router = "home@file" }
   }
   target {
     name    = "Infisical public"
     address = "1.1.1.1:53"
     module  = "public_infisical"
-    labels  = { service = "Infisical", check = "public-dns" }
+    labels  = { service = "Infisical", check = "public-dns", project = "infisical", router = "infisical@file" }
   }
   target {
     name    = "Komodo public"
     address = "1.1.1.1:53"
     module  = "public_komodo"
-    labels  = { service = "Komodo", check = "public-dns" }
+    labels  = { service = "Komodo", check = "public-dns", project = "core", router = "komodo@file" }
   }
   target {
     name    = "n8n public"
     address = "1.1.1.1:53"
     module  = "public_n8n"
-    labels  = { service = "n8n", check = "public-dns" }
+    labels  = { service = "n8n", check = "public-dns", project = "n8n", router = "n8n@file" }
   }
   target {
     name    = "Nod public"
     address = "1.1.1.1:53"
     module  = "public_nod"
-    labels  = { service = "Nod", check = "public-dns" }
+    labels  = { service = "Nod", check = "public-dns", project = "nod", router = "nod@file" }
   }
   target {
     name    = "OpenGym public"
     address = "1.1.1.1:53"
     module  = "public_opengym"
-    labels  = { service = "OpenGym", check = "public-dns" }
+    labels  = { service = "OpenGym", check = "public-dns", project = "opengym", router = "opengym@file" }
   }
   target {
     name    = "Semaphore public"
     address = "1.1.1.1:53"
     module  = "public_semaphore"
-    labels  = { service = "Semaphore", check = "public-dns" }
+    labels  = { service = "Semaphore", check = "public-dns", project = "semaphore", router = "semaphore@file" }
   }
   target {
     name    = "SysReptor public"
     address = "1.1.1.1:53"
     module  = "public_sysreptor"
-    labels  = { service = "SysReptor", check = "public-dns" }
+    labels  = { service = "SysReptor", check = "public-dns", project = "sysreptor", router = "sysreptor@file" }
   }
   target {
     name    = "Trek public"
     address = "1.1.1.1:53"
     module  = "public_trek"
-    labels  = { service = "Trek", check = "public-dns" }
+    labels  = { service = "Trek", check = "public-dns", project = "trek", router = "trek@file" }
   }
 }
 

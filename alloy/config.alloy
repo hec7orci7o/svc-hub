@@ -1,6 +1,6 @@
-// Ships this board's systemd journal, auditd log and (hermes only) Traefik's JSON access log to Loki,
-// and board + container metrics to Prometheus. hermes also loads hermes.alloy (service checks, Traefik).
-// Labels stay low-cardinality (host, job, unit, ident, level): users/IPs are parsed at query time.
+// Ships this board's systemd journal, auditd log, container output and (hermes only) Traefik's JSON access
+// log to Loki, and board + container metrics to Prometheus. hermes also loads hermes.alloy (service checks, Traefik).
+// Labels stay low-cardinality (host, job, unit, ident, level, container, project): users/IPs are parsed at query time.
 
 loki.write "default" {
   endpoint {
@@ -63,6 +63,38 @@ loki.process "files" {
     }
   }
   forward_to = [loki.write.default.receiver]
+}
+
+// Container output (stdout and stderr) -> job="docker", labelled with the container and its compose project
+// and service, so the Services dashboard shows a service's logs next to its metrics. Docker keeps 3 x 10 MB
+// per container (daemon.json); all boards together write a few MB a day.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = []
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "project"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "compose_service"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  labels        = { job = "docker" }
+  relabel_rules = discovery.relabel.containers.rules
+  forward_to    = [loki.write.default.receiver]
 }
 
 // ---- Metrics -> Prometheus on atlas (remote_write; nothing listens on the boards)
