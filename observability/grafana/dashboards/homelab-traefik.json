@@ -835,6 +835,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.ClientHost}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -909,6 +910,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.RequestPath}",
      "unit": "short",
      "min": 0,
      "noValue": "None",

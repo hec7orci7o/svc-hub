@@ -344,6 +344,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.attack}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -418,6 +419,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.ip}",
      "unit": "short",
      "min": 0,
      "noValue": "None",

@@ -572,6 +572,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.QH}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -646,6 +647,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.QH}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -720,6 +722,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.IP}",
      "unit": "short",
      "min": 0,
      "noValue": "None",

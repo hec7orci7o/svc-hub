@@ -358,6 +358,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.src}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -432,6 +433,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.dpt}/${__data.fields.proto}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -506,6 +508,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.src} to ${__data.fields.host}",
      "unit": "short",
      "min": 0,
      "noValue": "None",

@@ -3,7 +3,7 @@
    python3 observability/grafana/gen-dashboards.py [dump]   # 'dump' prints every query as "ds<TAB>expr"
 Community dashboards (dashboards/community-*.json) are copied as-is, not generated here.
 LogQL regexes use backtick strings so no escaping is needed."""
-import json, os, sys
+import json, os, re, sys
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dashboards")
 PROM, LOKI, TEMPO = ({"type": "prometheus", "uid": "prometheus"}, {"type": "loki", "uid": "loki"},
@@ -87,9 +87,12 @@ def top(title, x, y, w, h, target, color=BLUE, unit="short", desc=""):
                     "showUnfilled": True, "sizing": "manual", "minVizHeight": 18, "maxVizHeight": 24,
                     "text": {"titleSize": 12, "valueSize": 14},
                     "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": "queryType" in target}}
+    d = {}
     if "queryType" in target:  # Loki instant results arrive as one table, a row per series: one bar per row
         p["transformations"] = [{"id": "sortBy", "options": {"sort": [{"field": "Value #A", "desc": True}]}}]
-    p["fieldConfig"] = {"defaults": {"unit": unit, "min": 0, "noValue": "None",
+        # name each row from its label columns (Grafana drops the name when there is a single row)
+        d["displayName"] = re.sub(r"\{\{(\w+)\}\}", r"${__data.fields.\1}", target["legendFormat"])
+    p["fieldConfig"] = {"defaults": {**d, "unit": unit, "min": 0, "noValue": "None",
                                      "color": {"mode": "continuous-BlYlRd"} if color == "heat" else {"mode": "fixed", "fixedColor": color}},
                         "overrides": []}
     return p

@@ -462,6 +462,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.user} from ${__data.fields.src}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -536,6 +537,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.src}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -610,6 +612,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.host}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
@@ -684,6 +687,7 @@
    ],
    "fieldConfig": {
     "defaults": {
+     "displayName": "${__data.fields.cmd}",
      "unit": "short",
      "min": 0,
      "noValue": "None",
