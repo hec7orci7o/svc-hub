@@ -41,7 +41,8 @@
           mappings:
             - field: { data: { result: { 0: { value: 1 } } } }
               label: Days
-              format: number
+              format: text
+              suffix: " days"
     - Hottest board:
         href: https://grafana.hectortoral.com/d/homelab-boards
         widget:
@@ -70,7 +71,7 @@
 # allow-list would reject the container's source address; Semaphore by name on traefik_default). SysReptor has none: it forces
 # HTTPS itself (SECURE_SSL_REDIRECT), so a plain-HTTP check can't pass.
 # Icons: dashboard-icons names, the app's own icon URL when the catalog has none, or a copy
-# in homepage/icons when the app forbids cross-origin use (Trek: CORP same-origin).
+# in homepage/icons when the app forbids cross-origin use (Trek: CORP same-origin) or the remote icon fails (BloodHound).
 - Security:
     - CrowdSec:
         icon: crowdsec.png
@@ -99,7 +100,7 @@
                 - value: "1"
                   to: Public
     - BloodHound:
-        icon: https://bloodhound.hectortoral.com/ui/favicon-dark.ico
+        icon: /icons/bloodhound.png
         href: https://bloodhound.hectortoral.com
         siteMonitor: http://10.0.10.58:8080
         widget:
