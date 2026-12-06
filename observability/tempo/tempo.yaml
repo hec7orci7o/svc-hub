@@ -36,7 +36,13 @@ backend_worker:
     block_retention: 168h
 overrides:
   defaults:
+    # Caps in case something other than Traefik pushes spans (port 4317 is reachable from hermes only).
+    ingestion:
+      rate_limit_bytes: 5000000
+      burst_size_bytes: 10000000
+      max_traces_per_user: 20000
     metrics_generator:
+      max_active_series: 20000
       processors: [span-metrics, service-graphs]
       generate_native_histograms: classic
 usage_report:

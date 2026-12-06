@@ -153,6 +153,20 @@ http:
         options: modern@file
 
     # Log push from the lab boards' Alloy only (they have no other path to atlas). No UI, no query API.
+    # Lab boards' Alloy remote_write (metrics), same pattern as loki-push.
+    prometheus-push:
+      rule: 'Host(`prometheus.hectortoral.com`) && Path(`/api/v1/write`)'
+      entryPoints: [websecure]
+      service: prometheus
+      middlewares: [lab-only]
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: 'hectortoral.com'
+            sans:
+              - '*.hectortoral.com'
+        options: modern@file
+
     loki-push:
       rule: 'Host(`loki.hectortoral.com`) && Path(`/loki/api/v1/push`)'
       entryPoints: [websecure]
@@ -280,3 +294,8 @@ http:
       loadBalancer:
         servers:
           - url: 'http://semaphore:3000'
+
+    prometheus:
+      loadBalancer:
+        servers:
+          - url: 'http://10.0.10.58:9090'
