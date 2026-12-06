@@ -10,6 +10,7 @@
 # that matches nothing fails the deploy. No list: the whole folder.
 # ponytail: CLI tag pinned by hand, Renovate doesn't read .sh files. Bump it here when needed.
 set -eu
+umask 077   # temp files hold secret values
 : "${1:?folder, e.g. /apps}" "${INFISICAL_CLIENT_ID:?}" "${INFISICAL_CLIENT_SECRET:?}"
 folder=$1; shift
 # Names only on the docker command line, values come from this process's env (not visible in ps).
@@ -43,6 +44,15 @@ if [ $# -gt 0 ]; then
   done
   mv "$sel" "$tmp"
 fi
-printf '\n# infisical-secrets (compose-config.sh masks every value below)\n' >> .env
+# Komodo rewrites .env on each deploy only when the Stack has an `environment`; otherwise (traefik,
+# cloudflared, nod) sections from earlier deploys stay. Drop this folder's old section and any section
+# in the pre-folder marker format, keep sections other fetch-env.sh calls of this deploy just wrote.
+m="# infisical-secrets $folder:"
+if [ -f .env ]; then
+  awk -v m="$m" '/^# infisical-secrets/ { drop = index($0, m) == 1 || $0 !~ /^# infisical-secrets \// }
+    drop { next }  /^$/ { b++; next }  { while (b) { print ""; b-- } print }' .env > "$sel"   # no trailing blank lines
+  cat "$sel" > .env
+fi
+printf '\n%s compose-config.sh masks every value below\n' "$m" >> .env
 cat "$tmp" >> .env
 echo "added $(grep -c = "$tmp") secrets from Infisical $folder"

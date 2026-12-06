@@ -15,3 +15,8 @@ auto_pull = false
 # Masks env values in the `docker compose config` output Komodo logs (see infisical/compose-config.sh).
 compose_cmd_wrapper = "sh ../infisical/compose-config.sh [[COMPOSE_COMMAND]]"
 compose_cmd_wrapper_include = ["config"]
+
+# Secrets come from Infisical /apps (see docker-compose.yml). push-env.sh moves them there from the
+# clone's .env on this first deploy; the next commit drops it.
+[stack.config.pre_deploy]
+command = "INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/push-env.sh /apps /home/htoral/nod/deployment/self-host/.env NOD_AUTH_TOKEN NOD_VAULT_KEY NOD_POSTGRES_PASSWORD && INFISICAL_CLIENT_ID=[[INFISICAL_CLIENT_ID]] INFISICAL_CLIENT_SECRET=[[INFISICAL_CLIENT_SECRET]] sh ../infisical/fetch-env.sh /apps NOD_AUTH_TOKEN NOD_VAULT_KEY NOD_POSTGRES_PASSWORD"

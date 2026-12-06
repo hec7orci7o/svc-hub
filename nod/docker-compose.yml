@@ -1,12 +1,14 @@
 # Nod (n8n's agent, github.com/n8n-io/nod) has no published images: it is built from a clone on zeus.
-# This stack lets Komodo run it by including the clone's own compose file. Its build contexts, bind
-# mounts and .env (NOD_AUTH_TOKEN, NOD_VAULT_KEY, NOD_POSTGRES_PASSWORD) stay in that directory, and the
-# project name `nod` keeps the existing containers and volumes.
+# This stack lets Komodo run it by including the clone's own compose file. Its build contexts and bind
+# mounts stay in that directory, and the project name `nod` keeps the existing containers and volumes.
+# Settings (NOD_BIND_ADDRESS, NOD_PUBLIC_URL) come from the clone's .env; the secrets (NOD_AUTH_TOKEN,
+# NOD_VAULT_KEY, NOD_POSTGRES_PASSWORD) from Infisical /apps, written to ./.env by the pre_deploy.
+# The later file wins.
 # Update: on zeus, git -C /home/htoral/nod pull, then in /home/htoral/nod/deployment/self-host run
 # docker compose -p nod --env-file .env build, then Deploy in Komodo.
-# ponytail: secrets live in the clone's .env, not Infisical. To move them: Infisical /nod, a pre_deploy
-# fetch like the other stacks, and env_file below pointing at ./.env.
 include:
   - path: /home/htoral/nod/deployment/self-host/compose.yaml
     project_directory: /home/htoral/nod/deployment/self-host
-    env_file: /home/htoral/nod/deployment/self-host/.env
+    env_file:
+      - /home/htoral/nod/deployment/self-host/.env
+      - .env
