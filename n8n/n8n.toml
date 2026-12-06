@@ -25,6 +25,8 @@ N8N_PORT=5678
 N8N_PROTOCOL=http
 WEBHOOK_URL=https://n8n.hectortoral.com/
 N8N_SECURE_COOKIE=false
+# Traefik (one proxy) sits in front: trust its X-Forwarded-For, so rate limits see the real client IP.
+N8N_PROXY_HOPS=1
 
 N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
 N8N_RESTRICT_FILE_ACCESS_TO=/files
