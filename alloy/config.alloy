@@ -89,12 +89,13 @@ prometheus.exporter.unix "node" {
   }
 }
 
-// Per-container CPU and memory (plus start time, for restarts), named by compose project/service.
+// Per-container CPU, memory, network and disk I/O (plus start time, for restarts), named by compose
+// project/service. Not "disk": that walks every container's layers like du, too much I/O for the Pis.
 prometheus.exporter.cadvisor "containers" {
   docker_only                  = true
   store_container_labels       = false
   allowlisted_container_labels = ["com.docker.compose.project", "com.docker.compose.service"]
-  enabled_metrics              = ["cpu", "memory"]
+  enabled_metrics              = ["cpu", "memory", "network", "diskIO"]
   housekeeping_interval        = "10s"
 }
 
