@@ -780,7 +780,7 @@
     "type": "loki",
     "uid": "loki"
    },
-   "description": "",
+   "description": "Metric and log pushes from the boards are left out.",
    "gridPos": {
     "x": 0,
     "y": 32,
@@ -794,7 +794,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "topk(10, sum by (ClientHost) (count_over_time({job=\"traefik\"} | json [$__range])))",
+     "expr": "topk(10, sum by (ClientHost) (count_over_time({job=\"traefik\"} | json | ServiceName !~ `(prometheus|loki)@file` [$__range])))",
      "queryType": "instant",
      "legendFormat": "{{ClientHost}}"
     }
@@ -813,9 +813,22 @@
       "lastNotNull"
      ],
      "fields": "",
-     "values": false
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #A",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "short",
@@ -870,9 +883,22 @@
       "lastNotNull"
      ],
      "fields": "",
-     "values": false
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #A",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "short",

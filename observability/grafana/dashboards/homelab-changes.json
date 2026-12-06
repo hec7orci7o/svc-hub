@@ -486,7 +486,7 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "{job=\"dpkg\", host=~\"$host\"} |~ `^\\S+ \\S+ (install|upgrade|remove|purge) ` | regexp `^\\S+ \\S+ (?P<action>\\S+) (?P<pkg>\\S+) (?P<old>\\S+) (?P<new>\\S+)` | line_format `{{.host}}  {{.action}} {{.pkg}} {{.new}}`",
+     "expr": "{job=\"dpkg\", host=~\"$host\"} |~ `^\\S+ \\S+ (install|upgrade|remove|purge) ` | regexp `^\\S+ \\S+ (?P<action>\\S+) (?P<pkg>\\S+) (?P<old>\\S+) (?P<new>\\S+)` | line_format `{{.host}}  {{.action}} {{.pkg}}{{if ne .new \"<none>\"}} {{.new}}{{end}}`",
      "queryType": "range"
     }
    ],

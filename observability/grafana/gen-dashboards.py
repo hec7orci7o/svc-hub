@@ -85,7 +85,9 @@ def top(title, x, y, w, h, target, color=BLUE, unit="short", desc=""):
     p = base(title, "bargauge", x, y, w, h, [target], desc)
     p["options"] = {"orientation": "horizontal", "displayMode": "gradient", "valueMode": "color", "namePlacement": "top",
                     "showUnfilled": True, "sizing": "manual", "minVizHeight": 14, "maxVizHeight": 22,
-                    "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}}
+                    "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": "queryType" in target}}
+    if "queryType" in target:  # Loki instant results arrive as one table, a row per series: one bar per row
+        p["transformations"] = [{"id": "sortBy", "options": {"sort": [{"field": "Value #A", "desc": True}]}}]
     p["fieldConfig"] = {"defaults": {"unit": unit, "min": 0, "noValue": "None",
                                      "color": {"mode": "continuous-BlYlRd"} if color == "heat" else {"mode": "fixed", "fixedColor": color}},
                         "overrides": []}
@@ -93,7 +95,7 @@ def top(title, x, y, w, h, target, color=BLUE, unit="short", desc=""):
 
 def donut(title, x, y, w, h, targets, colors=None, desc=""):
     p = base(title, "piechart", x, y, w, h, targets, desc)
-    p["options"] = {"pieType": "donut", "reduceOptions": {"calcs": ["sum"], "fields": "", "values": False},
+    p["options"] = {"pieType": "donut", "reduceOptions": {"calcs": ["sum"], "fields": "", "values": "queryType" in targets[0]},
                     "legend": {"displayMode": "table", "placement": "right", "showLegend": True, "values": ["value", "percent"]},
                     "displayLabels": []}
     p["fieldConfig"] = {"defaults": {"unit": "short", "color": {"mode": "palette-classic"}}, "overrides": [
@@ -127,7 +129,7 @@ def table(title, x, y, w, h, cols, key, desc="", sort=None, extra_keys=()):
                     "sortBy": [{"displayName": sort[0], "desc": sort[1]}] if sort else []}
     ov = []
     for name, _, unit, cell, th, maps in cols:
-        props = [{"id": "unit", "value": unit}, {"id": "custom.cellOptions", "value": cell}]
+        props = [{"id": "unit", "value": unit}, {"id": "custom.cellOptions", "value": cell if th or maps else {"type": "auto"}}]
         if th:
             props += [{"id": "thresholds", "value": {"mode": "absolute", "steps": th}}, {"id": "color", "value": {"mode": "thresholds"}}]
         if maps: props.append({"id": "mappings", "value": maps})
@@ -299,7 +301,8 @@ p += [
 ]
 y += 10
 p += [
-    top("Top clients", 0, y, 8, 9, L(f'topk(10, sum by (ClientHost) (count_over_time({TJ} [$__range])))', "{{ClientHost}}", instant=True), BLUE),
+    top("Top clients", 0, y, 8, 9, L(f'topk(10, sum by (ClientHost) (count_over_time({TJ} | ServiceName !~ `(prometheus|loki)@file` [$__range])))',
+                                     "{{ClientHost}}", instant=True), BLUE, desc="Metric and log pushes from the boards are left out."),
     top("Most failing paths", 8, y, 8, 9, L(f'topk(10, sum by (RequestPath) (count_over_time({TJ} | DownstreamStatus >= 400 [$__range])))',
                                              "{{RequestPath}}", instant=True), ORANGE),
     top("Busiest services", 16, y, 8, 9, P(f'topk(10, sum by (service) (increase({REQ}[$__range])))', "{{service}}", instant=True), TEAL),
@@ -438,7 +441,7 @@ p.append(series("Changes", 0, y, 24, 8, [L(cnt(CHG), "Critical files"), L(cnt(PK
 y += 8
 p += [
     logs("Critical file changes", 0, y, 12, 11, [L(f'{CHG} {RX_CHG} | line_format `{{{{.host}}}}  {{{{.key}}}} by {{{{.exe}}}}`')]),
-    logs("Package changes", 12, y, 12, 11, [L(f'{PKG} {RX_PKG} | line_format `{{{{.host}}}}  {{{{.action}}}} {{{{.pkg}}}} {{{{.new}}}}`')]),
+    logs("Package changes", 12, y, 12, 11, [L(f'{PKG} {RX_PKG} | line_format `{{{{.host}}}}  {{{{.action}}}} {{{{.pkg}}}}{{{{if ne .new "<none>"}}}} {{{{.new}}}}{{{{end}}}}`')]),
 ]
 y += 11
 p.append(logs("Service failures and OOM", 0, y, 24, 9, [L(SYSERR)]))

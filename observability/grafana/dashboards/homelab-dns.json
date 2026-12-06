@@ -550,9 +550,22 @@
       "lastNotNull"
      ],
      "fields": "",
-     "values": false
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #A",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "short",
@@ -607,9 +620,22 @@
       "lastNotNull"
      ],
      "fields": "",
-     "values": false
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #A",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "short",
@@ -664,9 +690,22 @@
       "lastNotNull"
      ],
      "fields": "",
-     "values": false
+     "values": true
     }
    },
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Value #A",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
    "fieldConfig": {
     "defaults": {
      "unit": "short",
@@ -714,7 +753,7 @@
       "sum"
      ],
      "fields": "",
-     "values": false
+     "values": true
     },
     "legend": {
      "displayMode": "table",
