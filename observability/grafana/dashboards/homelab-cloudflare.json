@@ -1321,7 +1321,8 @@
      "custom": {
       "align": "auto",
       "filterable": false
-     }
+     },
+     "noValue": "No logins. Enrolled devices only log in again when their session expires."
     },
     "overrides": []
    }

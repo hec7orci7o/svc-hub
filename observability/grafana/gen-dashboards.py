@@ -572,6 +572,7 @@ p.append(rows("Zero Trust logins", 0, y, 24, 8, CFQ("/accounts/$account/access/l
                          ("action", "Action", "string"), ("allowed", "Allowed", "boolean"), ("country", "Country", "string"),
                          ("ip_address", "IP", "string")]), ["Time", "User", "App", "Action", "Allowed", "Country", "IP"],
               desc="WARP enrollments and Access logins. Cloudflare keeps 7 days."))
+p[-1]["fieldConfig"]["defaults"]["noValue"] = "No logins. Enrolled devices only log in again when their session expires."
 dashboard("homelab-cloudflare", "Cloudflare", p, [cfvar("zone", "id"), cfvar("account", "account.id")], time="now-7d", refresh="5m",
           desc="hectortoral.com zone traffic (the takeit apps; no homelab service is public), the WARP tunnel and account changes.")
 
