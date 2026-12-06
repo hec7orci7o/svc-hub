@@ -1248,7 +1248,7 @@
        "refId": "A"
       }
      ],
-     "title": "Traefik Instances",
+     "title": "Traefik instances",
      "type": "stat"
     },
     {
@@ -1347,7 +1347,7 @@
        "refId": "A"
       }
      ],
-     "title": "Requests per Entrypoint",
+     "title": "Requests per entrypoint",
      "type": "timeseries"
     },
     {
@@ -1513,7 +1513,7 @@
        "refId": "A"
       }
      ],
-     "title": "Http Code ",
+     "title": "Http code ",
      "type": "piechart"
     },
     {
@@ -2322,7 +2322,7 @@
        "refId": "A"
       }
      ],
-     "title": "Requests Size",
+     "title": "Requests size",
      "type": "timeseries"
     },
     {
@@ -2421,7 +2421,7 @@
        "refId": "A"
       }
      ],
-     "title": "Responses Size",
+     "title": "Responses size",
      "type": "timeseries"
     },
     {
@@ -2519,7 +2519,7 @@
        "refId": "A"
       }
      ],
-     "title": "Connections per Entrypoint",
+     "title": "Connections per entrypoint",
      "type": "timeseries"
     }
    ]

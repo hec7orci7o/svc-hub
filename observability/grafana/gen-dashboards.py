@@ -223,10 +223,16 @@ def subst(o, pairs):
         for a, b in pairs: o = o.replace(a, b)
     return o
 
+def sc(t):
+    """Sentence case for community titles: "Memory Details" -> "Memory details"; CPU, MLocked, $vars stay."""
+    w = t.split(" ")
+    return " ".join(w[:1] + [x.lower() if x[:1].isupper() and x[1:].islower() else x for x in w[1:]])
+
 def reid(ps):
-    """Fresh ids (panel ids must be unique in a dashboard)."""
+    """Fresh ids (panel ids must be unique in a dashboard), sentence-case titles."""
     for p in ps:
         p["id"] = nid()
+        if p.get("title"): p["title"] = sc(p["title"])
         reid(p.get("panels", []))
     return ps
 
@@ -409,7 +415,7 @@ general = [q for q in TR["panels"] if q["type"] != "row"]
 ps, y = section("Entrypoints and services", reid(general), y, collapsed=True)
 p += ps
 for r in [r for r in TR["panels"] if r["type"] == "row" and r.get("panels")]:
-    ps, y = section({"HTTP Details": "HTTP details"}.get(r["title"], r["title"]), reid(r["panels"]), y, collapsed=True)
+    ps, y = section(sc(r["title"]), reid(r["panels"]), y, collapsed=True)
     p += ps
 tvars = [var("service", "Service", PROM, "label_values(traefik_service_requests_total, service)")] + \
         [{**v, "label": v["name"].capitalize()} for v in TR["templating"]["list"] if v["name"] != "service"]
@@ -584,7 +590,7 @@ EMPTY = {"Network Traffic NoHandler", "TCP Stat Persistent", "TCP Stat Transient
 for r in [r for r in NODE["panels"] if r["type"] == "row" and r.get("collapsed")]:
     if r["title"] in ("Systemd", "Node Exporter"): continue
     kids = subst([c for c in r["panels"] if c.get("title") not in EMPTY], [('"$node"', '"$instance"')])
-    ps, y = section(r["title"], reid(kids), y, collapsed=True)
+    ps, y = section(sc(r["title"]), reid(kids), y, collapsed=True)
     panels_m += ps
 
 mvars = B["templating"]["list"] + [{

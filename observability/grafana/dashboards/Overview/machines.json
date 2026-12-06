@@ -7454,7 +7454,7 @@
        "refId": "A"
       }
      ],
-     "title": "SSH Log Lines",
+     "title": "SSH log lines",
      "type": "stat"
     },
     {
@@ -7530,7 +7530,7 @@
        "refId": "A"
       }
      ],
-     "title": "SSH Log in bytes",
+     "title": "SSH log in bytes",
      "type": "stat"
     },
     {
@@ -7612,7 +7612,7 @@
        "refId": "B"
       }
      ],
-     "title": "Session Opened by User",
+     "title": "Session opened by user",
      "type": "piechart"
     },
     {
@@ -7694,7 +7694,7 @@
        "refId": "B"
       }
      ],
-     "title": "Failed Attempt by User",
+     "title": "Failed attempt by user",
      "transformations": [
       {
        "id": "joinByLabels",
@@ -7739,7 +7739,7 @@
        "refId": "A"
       }
      ],
-     "title": "SSH Recent Log",
+     "title": "SSH recent log",
      "type": "logs"
     },
     {
@@ -7806,7 +7806,7 @@
        "resolution": 1
       }
      ],
-     "title": "Session Opened by Unique IP",
+     "title": "Session opened by unique IP",
      "transformations": [
       {
        "id": "labelsToFields",
@@ -7909,7 +7909,7 @@
        "refId": "B"
       }
      ],
-     "title": "Failed by Unique IP",
+     "title": "Failed by unique IP",
      "transformations": [
       {
        "id": "labelsToFields",
@@ -8000,7 +8000,7 @@
        "resolution": 1
       }
      ],
-     "title": "Session Opened by User and IP",
+     "title": "Session opened by user and IP",
      "transformations": [
       {
        "id": "merge",
@@ -8144,7 +8144,7 @@
        "refId": "C"
       }
      ],
-     "title": "SSH Failure by User and IP",
+     "title": "SSH failure by user and IP",
      "transformations": [
       {
        "id": "merge",
@@ -8277,7 +8277,7 @@
        "refId": "B"
       }
      ],
-     "title": "SSH Session Opened by User",
+     "title": "SSH session opened by user",
      "transformations": [
       {
        "id": "merge",
@@ -8410,7 +8410,7 @@
        "refId": "B"
       }
      ],
-     "title": "SSH Failure by User",
+     "title": "SSH failure by user",
      "transformations": [
       {
        "id": "merge",
@@ -9663,7 +9663,7 @@
   {
    "id": 174,
    "type": "row",
-   "title": "CPU / Memory / Net / Disk",
+   "title": "CPU / memory / net / disk",
    "collapsed": true,
    "gridPos": {
     "x": 0,
@@ -10411,7 +10411,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Traffic",
+     "title": "Network traffic",
      "type": "timeseries"
     },
     {
@@ -10527,7 +10527,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Saturation",
+     "title": "Network saturation",
      "type": "timeseries"
     },
     {
@@ -10757,7 +10757,7 @@
        "refId": "B"
       }
      ],
-     "title": "Disk Throughput",
+     "title": "Disk throughput",
      "type": "timeseries"
     },
     {
@@ -10872,7 +10872,7 @@
        "refId": "C"
       }
      ],
-     "title": "Filesystem Space Available",
+     "title": "Filesystem space available",
      "type": "timeseries"
     },
     {
@@ -10968,7 +10968,7 @@
        "refId": "A"
       }
      ],
-     "title": "Filesystem Used",
+     "title": "Filesystem used",
      "type": "timeseries"
     },
     {
@@ -11065,7 +11065,7 @@
        "refId": "A"
       }
      ],
-     "title": "Disk I/O Utilization",
+     "title": "Disk I/O utilization",
      "type": "timeseries"
     },
     {
@@ -11225,7 +11225,7 @@
        "refId": "A"
       }
      ],
-     "title": "Pressure Stall Information",
+     "title": "Pressure stall information",
      "type": "timeseries"
     }
    ]
@@ -11233,7 +11233,7 @@
   {
    "id": 191,
    "type": "row",
-   "title": "Memory Details",
+   "title": "Memory details",
    "collapsed": true,
    "gridPos": {
     "x": 0,
@@ -11374,7 +11374,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Committed",
+     "title": "Memory committed",
      "type": "timeseries"
     },
     {
@@ -11494,7 +11494,7 @@
        "refId": "D"
       }
      ],
-     "title": "Memory Writeback and Dirty",
+     "title": "Memory writeback and dirty",
      "type": "timeseries"
     },
     {
@@ -11623,7 +11623,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Anonymous",
+     "title": "Memory anonymous",
      "type": "timeseries"
     },
     {
@@ -11795,7 +11795,7 @@
        "refId": "D"
       }
      ],
-     "title": "Memory Shared and Mapped",
+     "title": "Memory shared and mapped",
      "type": "timeseries"
     },
     {
@@ -11931,7 +11931,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory LRU Active / Inactive (%)",
+     "title": "Memory LRU active / inactive (%)",
      "type": "timeseries"
     },
     {
@@ -12052,7 +12052,7 @@
        "refId": "D"
       }
      ],
-     "title": "Memory LRU Active / Inactive Detail",
+     "title": "Memory LRU active / inactive detail",
      "type": "timeseries"
     },
     {
@@ -12156,7 +12156,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Slab",
+     "title": "Memory slab",
      "type": "timeseries"
     },
     {
@@ -12298,7 +12298,7 @@
        "refId": "C"
       }
      ],
-     "title": "Memory Vmalloc",
+     "title": "Memory vmalloc",
      "type": "timeseries"
     },
     {
@@ -12404,7 +12404,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Kernel / CPU",
+     "title": "Memory kernel / CPU",
      "type": "timeseries"
     },
     {
@@ -12534,7 +12534,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Unevictable and MLocked",
+     "title": "Memory unevictable and MLocked",
      "type": "timeseries"
     },
     {
@@ -12783,7 +12783,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Zswap",
+     "title": "Memory zswap",
      "type": "timeseries"
     },
     {
@@ -12899,7 +12899,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Pages In / Out",
+     "title": "Memory pages in / out",
      "type": "timeseries"
     },
     {
@@ -13015,7 +13015,7 @@
        "refId": "B"
       }
      ],
-     "title": "Memory Pages Swap In / Out",
+     "title": "Memory pages swap in / out",
      "type": "timeseries"
     },
     {
@@ -13165,7 +13165,7 @@
        "refId": "C"
       }
      ],
-     "title": "Memory Page Faults",
+     "title": "Memory page faults",
      "type": "timeseries"
     },
     {
@@ -13278,7 +13278,7 @@
        "refId": "A"
       }
      ],
-     "title": "OOM Killer",
+     "title": "OOM killer",
      "type": "timeseries"
     }
    ]
@@ -13442,7 +13442,7 @@
        "refId": "D"
       }
      ],
-     "title": "System Load",
+     "title": "System load",
      "type": "timeseries"
     },
     {
@@ -13558,7 +13558,7 @@
        "refId": "C"
       }
      ],
-     "title": "Processes Status",
+     "title": "Processes status",
      "type": "timeseries"
     },
     {
@@ -13740,7 +13740,7 @@
        "refId": "A"
       }
      ],
-     "title": "Processes Detailed States",
+     "title": "Processes detailed states",
      "type": "timeseries"
     },
     {
@@ -13836,7 +13836,7 @@
        "refId": "A"
       }
      ],
-     "title": "Processes Forks",
+     "title": "Processes forks",
      "type": "timeseries"
     },
     {
@@ -13972,7 +13972,7 @@
        "refId": "B"
       }
      ],
-     "title": "PIDs Number and Limit",
+     "title": "PIDs number and limit",
      "type": "timeseries"
     },
     {
@@ -14108,7 +14108,7 @@
        "refId": "B"
       }
      ],
-     "title": "Threads Number and Limit",
+     "title": "Threads number and limit",
      "type": "timeseries"
     },
     {
@@ -14242,7 +14242,7 @@
        "refId": "B"
       }
      ],
-     "title": "File Descriptor",
+     "title": "File descriptor",
      "type": "timeseries"
     }
    ]
@@ -14250,7 +14250,7 @@
   {
    "id": 205,
    "type": "row",
-   "title": "CPU & Scheduler",
+   "title": "CPU & scheduler",
    "collapsed": true,
    "gridPos": {
     "x": 0,
@@ -14360,7 +14360,7 @@
        "refId": "B"
       }
      ],
-     "title": "Context Switches / Interrupts",
+     "title": "Context switches / interrupts",
      "type": "timeseries"
     },
     {
@@ -14480,7 +14480,7 @@
        "refId": "C"
       }
      ],
-     "title": "CPU Saturation per Core",
+     "title": "CPU saturation per core",
      "type": "timeseries"
     },
     {
@@ -14661,7 +14661,7 @@
        "refId": "C"
       }
      ],
-     "title": "CPU Frequency Scaling",
+     "title": "CPU frequency scaling",
      "type": "timeseries"
     },
     {
@@ -14757,7 +14757,7 @@
        "refId": "A"
       }
      ],
-     "title": "CPU Schedule Timeslices",
+     "title": "CPU schedule timeslices",
      "type": "timeseries"
     },
     {
@@ -14899,7 +14899,7 @@
   {
    "id": 211,
    "type": "row",
-   "title": "Hardware & Time",
+   "title": "Hardware & time",
    "collapsed": true,
    "gridPos": {
     "x": 0,
@@ -15073,7 +15073,7 @@
        "refId": "E"
       }
      ],
-     "title": "Hardware Temperature Monitor",
+     "title": "Hardware temperature monitor",
      "type": "timeseries"
     },
     {
@@ -15169,7 +15169,7 @@
        "refId": "A"
       }
      ],
-     "title": "Cooling Device Utilization",
+     "title": "Cooling device utilization",
      "type": "timeseries"
     },
     {
@@ -15283,7 +15283,7 @@
        "refId": "C"
       }
      ],
-     "title": "Time Synchronized Drift",
+     "title": "Time synchronized drift",
      "type": "timeseries"
     },
     {
@@ -15379,7 +15379,7 @@
        "refId": "A"
       }
      ],
-     "title": "Time PLL Adjust",
+     "title": "Time PLL adjust",
      "type": "timeseries"
     },
     {
@@ -15504,7 +15504,7 @@
        "refId": "D"
       }
      ],
-     "title": "Time Synchronized Status",
+     "title": "Time synchronized status",
      "type": "timeseries"
     }
    ]
@@ -15780,7 +15780,7 @@
        "refId": "B"
       }
      ],
-     "title": "Disk Read/Write Data",
+     "title": "Disk Read/Write data",
      "type": "timeseries"
     },
     {
@@ -15911,7 +15911,7 @@
        "refId": "B"
       }
      ],
-     "title": "Disk Average Wait Time",
+     "title": "Disk average wait time",
      "type": "timeseries"
     },
     {
@@ -16039,7 +16039,7 @@
        "refId": "C"
       }
      ],
-     "title": "Time Spent Doing I/Os",
+     "title": "Time spent doing I/Os",
      "type": "timeseries"
     },
     {
@@ -16151,7 +16151,7 @@
        "refId": "A"
       }
      ],
-     "title": "Average Queue Size",
+     "title": "Average queue size",
      "type": "timeseries"
     },
     {
@@ -16263,7 +16263,7 @@
        "refId": "A"
       }
      ],
-     "title": "Instantaneous Queue Size",
+     "title": "Instantaneous queue size",
      "type": "timeseries"
     },
     {
@@ -16392,7 +16392,7 @@
        "refId": "B"
       }
      ],
-     "title": "Disk R/W Merged",
+     "title": "Disk R/W merged",
      "type": "timeseries"
     },
     {
@@ -16519,7 +16519,7 @@
        "refId": "C"
       }
      ],
-     "title": "Disk Ops Discards / Flush",
+     "title": "Disk ops discards / flush",
      "type": "timeseries"
     },
     {
@@ -16630,7 +16630,7 @@
        "refId": "A"
       }
      ],
-     "title": "Disk Sectors Discarded Successfully",
+     "title": "Disk sectors discarded successfully",
      "type": "timeseries"
     },
     {
@@ -16726,7 +16726,7 @@
        "refId": "A"
       }
      ],
-     "title": "File Nodes Free",
+     "title": "File nodes free",
      "type": "timeseries"
     },
     {
@@ -16832,7 +16832,7 @@
        "refId": "B"
       }
      ],
-     "title": "Filesystem in ReadOnly / Error",
+     "title": "Filesystem in ReadOnly / error",
      "type": "timeseries"
     },
     {
@@ -16928,7 +16928,7 @@
        "refId": "A"
       }
      ],
-     "title": "File Nodes Size",
+     "title": "File nodes size",
      "type": "timeseries"
     }
    ]
@@ -16936,7 +16936,7 @@
   {
    "id": 239,
    "type": "row",
-   "title": "Network Traffic",
+   "title": "Network traffic",
    "collapsed": true,
    "gridPos": {
     "x": 0,
@@ -17061,7 +17061,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Traffic by Packets",
+     "title": "Network traffic by packets",
      "type": "timeseries"
     },
     {
@@ -17178,7 +17178,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Traffic Errors",
+     "title": "Network traffic errors",
      "type": "timeseries"
     },
     {
@@ -17295,7 +17295,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Traffic Drop",
+     "title": "Network traffic drop",
      "type": "timeseries"
     },
     {
@@ -17391,7 +17391,7 @@
        "refId": "A"
       }
      ],
-     "title": "Network Traffic Frame",
+     "title": "Network traffic frame",
      "type": "timeseries"
     },
     {
@@ -17508,7 +17508,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Traffic Fifo",
+     "title": "Network traffic fifo",
      "type": "timeseries"
     },
     {
@@ -17617,7 +17617,7 @@
        "refId": "A"
       }
      ],
-     "title": "Network Traffic Collision",
+     "title": "Network traffic collision",
      "type": "timeseries"
     },
     {
@@ -17726,7 +17726,7 @@
        "refId": "A"
       }
      ],
-     "title": "Network Traffic Carrier Errors",
+     "title": "Network traffic carrier errors",
      "type": "timeseries"
     },
     {
@@ -17843,7 +17843,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Traffic Compressed",
+     "title": "Network traffic compressed",
      "type": "timeseries"
     },
     {
@@ -17939,7 +17939,7 @@
        "refId": "A"
       }
      ],
-     "title": "Network Traffic Multicast",
+     "title": "Network traffic multicast",
      "type": "timeseries"
     },
     {
@@ -18035,7 +18035,7 @@
        "refId": "A"
       }
      ],
-     "title": "ARP Entries",
+     "title": "ARP entries",
      "type": "timeseries"
     },
     {
@@ -18169,7 +18169,7 @@
        "refId": "B"
       }
      ],
-     "title": "NF Conntrack",
+     "title": "NF conntrack",
      "type": "timeseries"
     },
     {
@@ -18295,7 +18295,7 @@
        "refId": "B"
       }
      ],
-     "title": "Network Link Flaps",
+     "title": "Network link flaps",
      "type": "timeseries"
     },
     {
@@ -18448,7 +18448,7 @@
   {
    "id": 250,
    "type": "row",
-   "title": "Network Sockstat",
+   "title": "Network sockstat",
    "collapsed": true,
    "gridPos": {
     "x": 0,
@@ -18808,7 +18808,7 @@
        "refId": "A"
       }
      ],
-     "title": "Sockstat Used",
+     "title": "Sockstat used",
      "type": "timeseries"
     },
     {
@@ -19046,7 +19046,7 @@
        "refId": "C"
       }
      ],
-     "title": "Sockstat Memory Size",
+     "title": "Sockstat memory size",
      "type": "timeseries"
     },
     {
@@ -19153,7 +19153,7 @@
        "refId": "B"
       }
      ],
-     "title": "Sockstat Average Socket Memory",
+     "title": "Sockstat average socket memory",
      "type": "timeseries"
     },
     {
@@ -19260,7 +19260,7 @@
        "refId": "B"
       }
      ],
-     "title": "TCP/UDP Kernel Buffer Memory Pages",
+     "title": "TCP/UDP kernel buffer memory pages",
      "type": "timeseries"
     },
     {
@@ -19379,7 +19379,7 @@
        "refId": "B"
       }
      ],
-     "title": "Softnet Packets",
+     "title": "Softnet packets",
      "type": "timeseries"
     },
     {
@@ -19480,7 +19480,7 @@
        "refId": "A"
       }
      ],
-     "title": "Softnet Out of Quota",
+     "title": "Softnet out of quota",
      "type": "timeseries"
     },
     {
@@ -19614,7 +19614,7 @@
   {
    "id": 262,
    "type": "row",
-   "title": "Network Netstat",
+   "title": "Network netstat",
    "collapsed": true,
    "gridPos": {
     "x": 0,
@@ -19754,7 +19754,7 @@
        "refId": "D"
       }
      ],
-     "title": "Netstat IP In / Out Octets",
+     "title": "Netstat IP in / out octets",
      "type": "timeseries"
     },
     {
@@ -19876,7 +19876,7 @@
        "refId": "B"
       }
      ],
-     "title": "TCP In / Out",
+     "title": "TCP in / out",
      "type": "timeseries"
     },
     {
@@ -20010,7 +20010,7 @@
        "refId": "D"
       }
      ],
-     "title": "UDP In / Out",
+     "title": "UDP in / out",
      "type": "timeseries"
     },
     {
@@ -20148,7 +20148,7 @@
        "refId": "D"
       }
      ],
-     "title": "ICMP In / Out",
+     "title": "ICMP in / out",
      "type": "timeseries"
     },
     {
@@ -20311,7 +20311,7 @@
        "refId": "I"
       }
      ],
-     "title": "TCP Errors",
+     "title": "TCP errors",
      "type": "timeseries"
     },
     {
@@ -20486,7 +20486,7 @@
        "refId": "J"
       }
      ],
-     "title": "UDP Errors",
+     "title": "UDP errors",
      "type": "timeseries"
     },
     {
@@ -20590,7 +20590,7 @@
        "refId": "B"
       }
      ],
-     "title": "ICMP Errors",
+     "title": "ICMP errors",
      "type": "timeseries"
     },
     {
@@ -20817,7 +20817,7 @@
        "refId": "A"
       }
      ],
-     "title": "TCP Connections",
+     "title": "TCP connections",
      "type": "timeseries"
     },
     {
@@ -20938,7 +20938,7 @@
        "refId": "D"
       }
      ],
-     "title": "UDP Queue",
+     "title": "UDP queue",
      "type": "timeseries"
     },
     {
@@ -21044,7 +21044,7 @@
        "refId": "B"
       }
      ],
-     "title": "TCP Direct Transition",
+     "title": "TCP direct transition",
      "type": "timeseries"
     }
    ]
