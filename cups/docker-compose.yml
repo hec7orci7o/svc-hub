@@ -1,7 +1,7 @@
 services:
   cups:
     # Dated tag (focal-YYYYMMDD), not semver — Renovate opens a PR per date, review each.
-    image: drpsychick/airprint-bridge:focal-20260706
+    image: drpsychick/airprint-bridge:focal-20261202
     restart: unless-stopped
     # AirPrint/Bonjour mDNS broadcasts don't cross a bridge network.
     network_mode: host
