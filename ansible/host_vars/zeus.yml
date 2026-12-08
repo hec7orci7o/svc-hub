@@ -1,0 +1,3 @@
+# zeus builds Nod locally (nod-*:local and rollback tags like nod-*:pre-2026-12-08): they can't be
+# pulled back, so maintenance.yml only removes dangling (untagged) images here.
+docker_prune_tagged_images: false

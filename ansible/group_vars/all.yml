@@ -1,0 +1,54 @@
+# Host configuration kept in this repo (ansible/files). baseline.yml copies each file from
+#   files/<inventory_hostname><path>   if it exists (per-host override), else
+#   files/common<path>                 (what every lab board has).
+# Entries with `hosts:` only exist on those boards. `apply:` names the step baseline.yml runs when
+# the file changed; files without it (netplan, modprobe, daemon.json) are only reported, apply them by hand.
+# Only hand-edited files are listed: stock package files stay with apt (no conffile prompts on upgrades).
+baseline_files:
+  # SSH: key-only, AllowUsers, drop-in from hardening, Cloudflare Access CA
+  - { path: /etc/ssh/sshd_config, mode: "0644", validate: "sshd -t -f %s", apply: ssh }
+  - { path: /etc/ssh/sshd_config.d/10-hardening.conf, mode: "0644", apply: ssh }
+  - { path: /etc/ssh/ca.pub, mode: "0600", apply: ssh }
+  - { path: /home/ansible/.ssh/authorized_keys, mode: "0600", owner: ansible }
+
+  # sudoers (htoral and ansible NOPASSWD by choice)
+  - { path: /etc/sudoers.d/ansible, mode: "0440", validate: "visudo -cf %s" }
+  - { path: /etc/sudoers.d/htoral, mode: "0440", validate: "visudo -cf %s" }
+  - { path: /etc/sudoers.d/90-cloud-init-users, mode: "0440", validate: "visudo -cf %s" }
+
+  # Firewall: UFW rules + DOCKER-USER blocks (netsep-lab / hermes routing and NAT)
+  - { path: /etc/ufw/user.rules, mode: "0640", apply: ufw }
+  - { path: /etc/ufw/user6.rules, mode: "0640", apply: ufw }
+  - { path: /etc/ufw/after.rules, mode: "0640", apply: ufw }
+  - { path: /etc/ufw/before.rules, mode: "0640", apply: ufw, hosts: [hermes] }
+  - { path: /etc/fail2ban/jail.local, mode: "0644", apply: fail2ban }
+
+  # Network (applied by hand: a remote netplan apply can cut hermes off, and the lab with it)
+  - { path: /etc/netplan/50-cloud-init.yaml, mode: "0600" }
+  - { path: /etc/netplan/60-lab-vlan.yaml, mode: "0600", hosts: [hermes] }
+  - { path: /etc/systemd/resolved.conf.d/adguardhome.conf, mode: "0644", apply: resolved, hosts: [hermes] }
+  - { path: /etc/hosts, mode: "0644" }
+  - { path: /etc/hostname, mode: "0644" }
+
+  # Hardening (Lynis follow-up, 2026-12-05)
+  - { path: /etc/sysctl.d/90-hardening.conf, mode: "0644", apply: sysctl }
+  - { path: /etc/modprobe.d/hardening.conf, mode: "0644" }
+  - { path: /etc/modprobe.d/no-wireless.conf, mode: "0644" }
+  - { path: /etc/security/faillock.conf, mode: "0644" }
+  - { path: /usr/share/pam-configs/faillock, mode: "0644", apply: pam }
+  - { path: /usr/share/pam-configs/faillock_notify, mode: "0644", apply: pam }
+  - { path: /etc/issue, mode: "0644" }
+  - { path: /etc/issue.net, mode: "0644" }
+
+  # auditd, logrotate, AppArmor, Docker
+  - { path: /etc/audit/rules.d/50-identity.rules, mode: "0644", apply: auditd }
+  - { path: /etc/logrotate.d/traefik-access, mode: "0640", hosts: [hermes] }
+  - { path: /etc/apparmor.d/local/gs, mode: "0640", apply: apparmor, hosts: [hermes] }   # cups: gs scratch files
+  - { path: /etc/docker/daemon.json, mode: "0644" }   # needs a Docker restart: never from here (Semaphore runs on hermes)
+
+baseline_packages: [ufw, fail2ban, auditd, libpam-tmpdir, debsums, apt-show-versions]
+
+# maintenance.yml
+docker_image_max_age: 168h        # unused images older than this are removed
+docker_build_cache_max: 5gb       # build cache is capped, not wiped (Nod rebuilds on zeus reuse it)
+journal_max_age: 30d              # Loki keeps the long-term copy

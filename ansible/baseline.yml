@@ -1,0 +1,94 @@
+# Keeps the boards' hand-edited config (network, SSH, sudoers, firewall, auditd, logrotate, hardening)
+# equal to ansible/files. The file list is in group_vars/all.yml.
+#   Drift report:  run with --check --diff   (changes nothing; any diff = a board changed by hand)
+#   Enforce:       run normally. Lab boards one at a time, hermes last; stops at the first failure.
+# To change a board's config: edit the file here, commit, run this. A by-hand change on a board will
+# be reverted by the next run unless it is copied here first.
+- name: Baseline config
+  hosts: lab:router
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: Packages
+      ansible.builtin.apt:
+        name: "{{ baseline_packages }}"
+        state: present
+
+    - name: Config files
+      ansible.builtin.copy:
+        src: "{{ lookup('ansible.builtin.first_found', [inventory_hostname ~ item.path, 'common' ~ item.path], paths=['files']) }}"
+        dest: "{{ item.path }}"
+        mode: "{{ item.mode }}"
+        owner: "{{ item.owner | default('root') }}"
+        group: "{{ item.owner | default('root') }}"
+        validate: "{{ item.validate | default(omit) }}"
+        backup: true
+      loop: "{{ baseline_files }}"
+      loop_control:
+        label: "{{ item.path }}"
+      when: item.hosts is not defined or inventory_hostname in item.hosts
+      register: copied
+
+    - name: Login defaults set by hardening (stock files, one line each)
+      ansible.builtin.lineinfile:
+        path: "{{ item.path }}"
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+      loop:
+        - { path: /etc/login.defs, regexp: '^UMASK\s', line: "UMASK\t\t027" }
+        - { path: /etc/default/debsums, regexp: '^CRON_CHECK=', line: "CRON_CHECK=weekly" }
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Work out what changed
+      ansible.builtin.set_fact:
+        changed_apply: "{{ copied.results | selectattr('changed', 'defined') | selectattr('changed') | map(attribute='item') | selectattr('apply', 'defined') | map(attribute='apply') | unique }}"
+        changed_manual: "{{ copied.results | selectattr('changed', 'defined') | selectattr('changed') | map(attribute='item') | rejectattr('apply', 'defined') | map(attribute='path') | list }}"
+
+    - name: Reload SSH
+      ansible.builtin.systemd_service: { name: ssh, state: reloaded }
+      when: "'ssh' in changed_apply"
+
+    - name: Reload UFW
+      ansible.builtin.command: ufw reload
+      when: "'ufw' in changed_apply"
+
+    - name: Reload fail2ban
+      ansible.builtin.systemd_service: { name: fail2ban, state: reloaded }
+      when: "'fail2ban' in changed_apply"
+
+    - name: Restart systemd-resolved
+      ansible.builtin.systemd_service: { name: systemd-resolved, state: restarted }
+      when: "'resolved' in changed_apply"
+
+    - name: Apply sysctls
+      ansible.builtin.command: sysctl -q --system
+      when: "'sysctl' in changed_apply"
+
+    - name: Apply PAM profiles
+      ansible.builtin.command: pam-auth-update --package --enable faillock faillock_notify
+      when: "'pam' in changed_apply"
+
+    - name: Load audit rules
+      ansible.builtin.command: augenrules --load
+      when: "'auditd' in changed_apply"
+
+    - name: Reload the gs AppArmor profile
+      ansible.builtin.command: apparmor_parser -r /etc/apparmor.d/gs
+      when: "'apparmor' in changed_apply"
+
+    # After touching sshd or the firewall, prove a fresh connection still works before the next board.
+    # (The kept-alive SSH master connection would hide a broken sshd or UFW.)
+    - name: Drop the SSH connection
+      ansible.builtin.meta: reset_connection
+      when: "'ssh' in changed_apply or 'ufw' in changed_apply"
+
+    - name: Reconnect
+      ansible.builtin.ping:
+      when: "'ssh' in changed_apply or 'ufw' in changed_apply"
+
+    - name: Changed but not applied (netplan, modprobe, hosts, daemon.json...)
+      ansible.builtin.debug:
+        msg: "Apply by hand or reboot this board: {{ changed_manual | join(', ') }}"
+      when: changed_manual | length > 0

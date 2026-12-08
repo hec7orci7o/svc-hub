@@ -1,0 +1,61 @@
+*filter
+:ufw-user-input - [0:0]
+:ufw-user-output - [0:0]
+:ufw-user-forward - [0:0]
+:ufw-before-logging-input - [0:0]
+:ufw-before-logging-output - [0:0]
+:ufw-before-logging-forward - [0:0]
+:ufw-user-logging-input - [0:0]
+:ufw-user-logging-output - [0:0]
+:ufw-user-logging-forward - [0:0]
+:ufw-after-logging-input - [0:0]
+:ufw-after-logging-output - [0:0]
+:ufw-after-logging-forward - [0:0]
+:ufw-logging-deny - [0:0]
+:ufw-logging-allow - [0:0]
+:ufw-user-limit - [0:0]
+:ufw-user-limit-accept - [0:0]
+### RULES ###
+
+### tuple ### deny tcp 22 0.0.0.0/0 any 0.0.0.0/0 in_vlan10 comment=6c6162206e6f207075656465205353482061206865726d6573
+-A ufw-user-input -i vlan10 -p tcp --dport 22 -j DROP
+
+### tuple ### route:deny any any 192.168.1.0/24 any 0.0.0.0/0 in_vlan10!out_eth0 comment=6c6162202d3e206361736120626c6f71756561646f
+-A ufw-user-forward -i vlan10 -o eth0 -d 192.168.1.0/24 -j DROP
+
+### tuple ### route:allow any any 0.0.0.0/0 any 0.0.0.0/0 in_vlan10!out_eth0 comment=6c6162202d3e20696e7465726e6574
+-A ufw-user-forward -i vlan10 -o eth0 -j ACCEPT
+
+### tuple ### route:allow any any 0.0.0.0/0 any 192.168.1.0/24 in_eth0!out_vlan10 comment=63617361202d3e206c6162202867657374696f6e29
+-A ufw-user-forward -i eth0 -o vlan10 -s 192.168.1.0/24 -j ACCEPT
+
+### tuple ### allow tcp 631 0.0.0.0/0 any 192.168.1.0/24 in_eth0 comment=686f6d65204c414e202d3e2063757073202849505029
+-A ufw-user-input -i eth0 -p tcp --dport 631 -s 192.168.1.0/24 -j ACCEPT
+
+### tuple ### allow udp 5353 0.0.0.0/0 any 192.168.1.0/24 in_eth0 comment=686f6d65204c414e202d3e206d444e5320284169725072696e7429
+-A ufw-user-input -i eth0 -p udp --dport 5353 -s 192.168.1.0/24 -j ACCEPT
+
+### tuple ### limit tcp 22 0.0.0.0/0 any 192.168.1.0/24 in_eth0 comment=7373682066726f6d20686f6d65204c414e
+-A ufw-user-input -i eth0 -p tcp --dport 22 -s 192.168.1.0/24 -m conntrack --ctstate NEW -m recent --set
+-A ufw-user-input -i eth0 -p tcp --dport 22 -s 192.168.1.0/24 -m conntrack --ctstate NEW -m recent --update --seconds 30 --hitcount 6 -j ufw-user-limit
+-A ufw-user-input -i eth0 -p tcp --dport 22 -s 192.168.1.0/24 -j ufw-user-limit-accept
+
+### tuple ### allow tcp 22 0.0.0.0/0 any 172.30.53.2 in comment=616e7369626c652066726f6d2053656d6170686f726520636f6e7461696e6572
+-A ufw-user-input -p tcp --dport 22 -s 172.30.53.2 -j ACCEPT
+
+### END RULES ###
+
+### LOGGING ###
+-A ufw-after-logging-input -j LOG --log-prefix "[UFW BLOCK] " -m limit --limit 3/min --limit-burst 10
+-A ufw-after-logging-forward -j LOG --log-prefix "[UFW BLOCK] " -m limit --limit 3/min --limit-burst 10
+-I ufw-logging-deny -m conntrack --ctstate INVALID -j RETURN -m limit --limit 3/min --limit-burst 10
+-A ufw-logging-deny -j LOG --log-prefix "[UFW BLOCK] " -m limit --limit 3/min --limit-burst 10
+-A ufw-logging-allow -j LOG --log-prefix "[UFW ALLOW] " -m limit --limit 3/min --limit-burst 10
+### END LOGGING ###
+
+### RATE LIMITING ###
+-A ufw-user-limit -m limit --limit 3/minute -j LOG --log-prefix "[UFW LIMIT BLOCK] "
+-A ufw-user-limit -j REJECT
+-A ufw-user-limit-accept -j ACCEPT
+### END RATE LIMITING ###
+COMMIT

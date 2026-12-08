@@ -1,0 +1,50 @@
+# Housekeeping, safe to run any time (no reboots, no service restarts).
+# Docker: only images and build cache. Never containers, volumes or networks: stopped stacks
+# (home-assistant) must stay stopped, and the data of the down stacks (graylog, odoo, scanopy,
+# wordpress) is kept on purpose.
+- name: Maintenance
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Docker disk use before
+      ansible.builtin.command: docker system df
+      register: df_before
+      changed_when: false
+
+    - name: Remove unused images older than {{ docker_image_max_age }}
+      ansible.builtin.command: >-
+        docker image prune --force {{ '--all' if docker_prune_tagged_images | default(true) else '' }}
+        --filter until={{ docker_image_max_age }}
+      register: images
+      changed_when: "'Total reclaimed space: 0B' not in images.stdout"
+
+    - name: Cap the build cache at {{ docker_build_cache_max }}
+      ansible.builtin.command: docker builder prune --force --max-used-space {{ docker_build_cache_max }}
+      register: cache
+      changed_when: "'Total:\t0B' not in cache.stdout and cache.stdout | length > 0"
+
+    - name: Remove packages nothing needs and the apt cache
+      ansible.builtin.apt:
+        autoremove: true
+        clean: true
+
+    - name: Journal entries older than {{ journal_max_age }}
+      ansible.builtin.command: journalctl --vacuum-time={{ journal_max_age }}
+      register: journal
+      changed_when: "'freed 0B' not in journal.stderr"
+
+    - name: Report
+      ansible.builtin.shell: |
+        echo "== disk";            df -h / | tail -1
+        echo "== docker before";   echo "{{ df_before.stdout }}"
+        echo "== docker after";    docker system df
+        echo "== failed units";    systemctl --failed --no-legend --plain | awk '{print $1}' | grep . || echo none
+        echo "== reboot required"; [ -f /var/run/reboot-required ] && cat /var/run/reboot-required.pkgs 2>/dev/null | sort -u | tr '\n' ' ' || echo no
+        echo "== unhealthy";       docker ps --filter health=unhealthy --format '{{ '{{' }}.Names{{ '}}' }}' | grep . || echo none
+      register: report
+      changed_when: false
+
+    - name: Show report
+      ansible.builtin.debug:
+        msg: "{{ report.stdout }}"

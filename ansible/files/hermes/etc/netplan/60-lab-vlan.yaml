@@ -1,0 +1,8 @@
+network:
+  version: 2
+  renderer: networkd
+  vlans:
+    vlan10:
+      id: 10
+      link: eth0
+      addresses: [10.0.10.1/24]

@@ -1,0 +1,2 @@
+# cups stack: CUPS runs gs with TMPDIR=/var/spool/cups/tmp (Ubuntu 26.04 gs profile blocks it)
+owner /var/spool/cups/tmp/** rwk,

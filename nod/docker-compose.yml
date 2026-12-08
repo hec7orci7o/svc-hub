@@ -4,8 +4,15 @@
 # Settings (NOD_BIND_ADDRESS, NOD_PUBLIC_URL) come from the clone's .env; the secrets (NOD_AUTH_TOKEN,
 # NOD_VAULT_KEY, NOD_POSTGRES_PASSWORD) from Infisical /apps, written to ./.env by the pre_deploy.
 # The later file wins.
-# Update: on zeus, git -C /home/htoral/nod pull, then in /home/htoral/nod/deployment/self-host run
-# docker compose -p nod --env-file .env build, then Deploy in Komodo.
+# Update (on zeus, in /home/htoral/nod):
+#   1. backup: docker exec nod-postgres-1 sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_USER"' > dump
+#      (upstream backup.sh can't run here: the secrets are in Infisical, not in .env). Migrations are one-way.
+#   2. git fetch --tags && git checkout <commit>: Nod has no server releases; the nod-vX.Y.Z (desktop) tags
+#      are on main and are a tested point to pin. Tag the old images (nod-*:pre-<date>) for rollback.
+#   3. cd deployment/self-host && NOD_AUTH_TOKEN=x NOD_VAULT_KEY=x NOD_POSTGRES_PASSWORD=x \
+#      docker compose -p nod --env-file .env build   (dummy values: compose needs them to parse, the
+#      build doesn't use them; ~30 min on the Pi). Then Deploy in Komodo.
+# Running 2026-12-08: nod-v0.10.9 (3f8fcd76).
 include:
   - path: /home/htoral/nod/deployment/self-host/compose.yaml
     project_directory: /home/htoral/nod/deployment/self-host
