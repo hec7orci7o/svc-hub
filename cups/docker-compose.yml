@@ -1,3 +1,7 @@
+# Host prep (hermes, Ubuntu 26.04+): the host AppArmor profile for /usr/bin/gs also applies inside this
+# privileged container and blocks gs's scratch file in /var/spool/cups/tmp, so jobs hang at "printing".
+# /etc/apparmor.d/local/gs needs:  owner /var/spool/cups/tmp/** rwk,   then: apparmor_parser -r /etc/apparmor.d/gs
+
 services:
   cups:
     # Dated tag (focal-YYYYMMDD), not semver — Renovate opens a PR per date, review each.
