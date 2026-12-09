@@ -20,7 +20,13 @@ services:
     volumes:
       - cups_config:/config
       - /var/run/dbus:/var/run/dbus
-    devices:
+      # Bind-mount /dev/bus/usb (NOT a devices: entry) so a USB re-enumeration — e.g. the
+      # printer being power-cycled — shows the new node to the container live. A devices: entry
+      # maps a snapshot of the node at create time; on replug the host hands out a new node and
+      # the stale one hangs jobs at "printing" until the container is recreated. privileged:true
+      # above already allows the device cgroup, so the live directory view is all that's missing.
+      # ponytail: plain bind covers node visibility; if a future device needs sub-mount events
+      # too, upgrade just this one entry to "/dev/bus/usb:/dev/bus/usb:rshared".
       - /dev/bus/usb:/dev/bus/usb
 
 volumes:
