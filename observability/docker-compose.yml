@@ -19,7 +19,7 @@ services:
     # ponytail: no healthcheck, the image has no wget/curl; check with curl atlas:3100/ready
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -40,7 +40,7 @@ services:
 
 
   tempo:
-    image: grafana/tempo:3.1.1
+    image: grafana/tempo:3.1.2
     restart: unless-stopped
     command: -target=all -config.file=/etc/tempo/tempo.yaml
     ports:

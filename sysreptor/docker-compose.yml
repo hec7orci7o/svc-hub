@@ -46,7 +46,7 @@ services:
       - ALL
 
   app:
-    image: syslifters/sysreptor:2026.113
+    image: syslifters/sysreptor:2026.118
     restart: unless-stopped
     init: true
     depends_on:

@@ -48,7 +48,7 @@ services:
       - no-new-privileges:true
 
   infisical:
-    image: infisical/infisical:v0.167.23
+    image: infisical/infisical:v0.167.26
     restart: unless-stopped
     depends_on:
       db:

@@ -6,7 +6,7 @@
 # are not mounted (only /var/log, the journal and an empty dir for disk usage).
 services:
   alloy:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.22.1
     restart: unless-stopped
     user: "0:0"   # journal and audit.log are root-owned; all mounts are read-only
     # (state lives in /alloy-data: the image's /var/lib/alloy is 0700 alloy-owned and root has no DAC caps)
