@@ -1,6 +1,6 @@
 services:
   trek:
-    image: mauriceboe/trek:5.2.2
+    image: mauriceboe/trek:5.3.0
     restart: unless-stopped
     read_only: true
     # CHOWN/SETUID/SETGID: entrypoint needs these to fix volume ownership at startup.
