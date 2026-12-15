@@ -12,14 +12,12 @@ services:
     tty: true
     ports:
       - "25565:25565"
-      - "24454:24454/udp"  # Simple Voice Chat
     env_file: ./.env
     # Set here, not in minecraft.toml: Komodo's environment-string parser only supports single-line values.
     environment:
+      # chunky was a mod (gone on vanilla); keep only the vanilla gamerule.
       RCON_CMDS_STARTUP: |-
         gamerule playersSleepingPercentage 50
-        chunky radius 2000
-        chunky start
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -31,4 +29,4 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 600s  # first boot: downloading the ~366-file modpack + world-gen + pregen kickoff, on a Pi
+      start_period: 180s  # first boot: download the vanilla jar + generate the world, on a Pi

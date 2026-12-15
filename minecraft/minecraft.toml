@@ -20,12 +20,17 @@ TZ=Europe/Madrid
 
 EULA=TRUE
 
-TYPE=AUTO_CURSEFORGE
-CF_SLUG=chill-homestead
-CF_FILE_ID=8423728
-CF_EXCLUDE_MODS=yacl
+# Vanilla for now (mods parked). VERSION pinned so a restart can't jump releases.
+TYPE=VANILLA
+VERSION=1.20.1
 
-MEMORY=4G
+# Vanilla needs far less RAM than the modpack; 2G is plenty for 10 players on a Pi.
+MEMORY=2G
+USE_AIKAR_FLAGS=true
+
+# Lower than vanilla defaults (10) to keep tick times sane on a Pi 4.
+VIEW_DISTANCE=8
+SIMULATION_DISTANCE=6
 
 MAX_PLAYERS=10
 DIFFICULTY=normal
@@ -34,7 +39,8 @@ MOTD=A Minecraft Server
 ENABLE_RCON=true
 
 # Only these accounts may join (UUID-based, survives name changes). Players reach the server
-# over Cloudflare WARP (private route 10.0.10.54, Gateway allows only 25565/tcp + 24454/udp).
+# over Cloudflare WARP (private route 10.0.10.54, Gateway allows 25565/tcp; 24454/udp
+# was for the Simple Voice Chat mod, dead on vanilla but left open in Gateway, harmless).
 ONLINE_MODE=TRUE
 ENABLE_WHITELIST=TRUE
 ENFORCE_WHITELIST=TRUE
