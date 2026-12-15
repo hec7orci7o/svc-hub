@@ -44,7 +44,7 @@ ENABLE_RCON=true
 ONLINE_MODE=TRUE
 ENABLE_WHITELIST=TRUE
 ENFORCE_WHITELIST=TRUE
-WHITELIST=Hec7or_5,scraitngel
+WHITELIST=Hec7or_5,scraitngel21
 OPS=Hec7or_5
 
 # RCON_CMDS_STARTUP is set in docker-compose.yml instead: it needs a real multi-line
