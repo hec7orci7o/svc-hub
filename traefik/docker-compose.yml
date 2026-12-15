@@ -23,21 +23,6 @@ services:
       - --global.checkNewVersion=false
       - --ping=true
       - --log.level=INFO
-      - --accesslog=true
-      # JSON file read by Alloy (alloy/config.alloy) for the Grafana Traefik dashboard; rotated by
-      # /etc/logrotate.d/traefik-access on hermes (copytruncate).
-      - --accesslog.format=json
-      - --accesslog.filepath=/var/log/traefik/access.log
-      # Prometheus metrics on :8082, published on hermes's loopback only; hermes's Alloy scrapes it.
-      - --entrypoints.metrics.address=:8082
-      - --metrics.prometheus=true
-      - --metrics.prometheus.entrypoint=metrics
-      - --metrics.prometheus.addrouterslabels=true
-      - --metrics.prometheus.buckets=0.025,0.05,0.1,0.25,0.5,1,2.5,5,10
-      # One span per request to Tempo on atlas (query-string values are redacted by default).
-      - --tracing.otlp.grpc.endpoint=10.0.10.58:4317
-      - --tracing.otlp.grpc.insecure=true
-      - --tracing.servicename=traefik
       # WAF: CrowdSec bouncer plugin, AppSec only (middleware "waf" in dynamic/middlewares.yml).
       - --experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
       - --experimental.plugins.bouncer.version=v1.8.2
@@ -45,11 +30,9 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      - "127.0.0.1:8082:8082"
     volumes:
       - ./dynamic:/etc/traefik/dynamic:ro
       - traefik_certs:/letsencrypt
-      - /var/log/traefik:/var/log/traefik
       - traefik_plugins:/plugins-storage
     read_only: true
     tmpfs:
@@ -89,11 +72,11 @@ services:
       - crowdsec_config:/etc/crowdsec
     security_opt:
       - no-new-privileges:true
-    # journald so Alloy ships WAF alerts to Loki (ident=crowdsec) for the CrowdSec WAF dashboard.
     logging:
-      driver: journald
+      driver: json-file
       options:
-        tag: crowdsec
+        max-size: 10m
+        max-file: "3"
 
 volumes:
   traefik_certs:

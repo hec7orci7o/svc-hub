@@ -1,3 +1,0 @@
-# No scrapes and no rules: every board's Alloy pushes here (remote_write), Tempo pushes span metrics.
-# Alert rules are Grafana-managed (grafana/gen-alerts.py).
-global: {}

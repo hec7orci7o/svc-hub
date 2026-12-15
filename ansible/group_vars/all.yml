@@ -42,7 +42,6 @@ baseline_files:
 
   # auditd, logrotate, AppArmor, Docker
   - { path: /etc/audit/rules.d/50-identity.rules, mode: "0644", apply: auditd }
-  - { path: /etc/logrotate.d/traefik-access, mode: "0640", hosts: [hermes] }
   - { path: /etc/apparmor.d/local/gs, mode: "0640", apply: apparmor, hosts: [hermes] }   # cups: gs scratch files
   - { path: /etc/docker/daemon.json, mode: "0644" }   # needs a Docker restart: never from here (Semaphore runs on hermes)
 
@@ -51,4 +50,4 @@ baseline_packages: [ufw, fail2ban, auditd, libpam-tmpdir, debsums, apt-show-vers
 # maintenance.yml
 docker_image_max_age: 168h        # unused images older than this are removed
 docker_build_cache_max: 5gb       # build cache is capped, not wiped (Nod rebuilds on zeus reuse it)
-journal_max_age: 30d              # Loki keeps the long-term copy
+journal_max_age: 30d              # the journal is now the only log store (Loki removed)
