@@ -15,8 +15,8 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      # Loopback-only on hermes; no lifecycle API (reload = restart the container).
       - --web.listen-address=127.0.0.1:9090
-      - --web.enable-lifecycle
     logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
 
   alertmanager:
