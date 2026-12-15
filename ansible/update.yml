@@ -10,16 +10,24 @@
         update_cache: true
         upgrade: dist
         autoremove: true
+      register: upgrade_result
 
     - name: Check if a reboot is required
       ansible.builtin.stat:
         path: /var/run/reboot-required
       register: reboot_required
 
-    - name: Reboot
+    # The container runtime upgrading under live-restore leaves every container a zombie with no
+    # containerd task (zeus, 2026-12-13 — its containerd.sock even came back as a directory). apt
+    # does not set /var/run/reboot-required for docker/containerd, so reboot on that too: a reboot
+    # comes up clean, a daemon restart does not (live-restore re-adopts the broken state).
+    - name: Reboot if required or the container runtime was upgraded
       ansible.builtin.reboot:
         reboot_timeout: 900
-      when: reboot_required.stat.exists
+      when: >-
+        reboot_required.stat.exists
+        or 'docker-ce' in (upgrade_result.stdout | default(''))
+        or 'containerd' in (upgrade_result.stdout | default(''))
 
     - name: Wait for containers to be healthy
       ansible.builtin.shell: >-
@@ -41,12 +49,17 @@
         update_cache: true
         upgrade: dist
         autoremove: true
+      register: upgrade_result
 
     - name: Check if a reboot is required
       ansible.builtin.stat:
         path: /var/run/reboot-required
       register: reboot_required
 
+    # Also reboot when the container runtime was upgraded (see the lab-boards play above).
     - name: Schedule reboot in 1 minute
       ansible.builtin.command: shutdown -r +1 "Ansible package update"
-      when: reboot_required.stat.exists
+      when: >-
+        reboot_required.stat.exists
+        or 'docker-ce' in (upgrade_result.stdout | default(''))
+        or 'containerd' in (upgrade_result.stdout | default(''))
