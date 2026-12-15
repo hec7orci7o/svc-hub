@@ -1,0 +1,26 @@
+modules:
+  # Liveness: a reply that isn't a server error means the service is up. Redirects are followed;
+  # an auth gate (401/403) still proves the listener is alive.
+  http_2xx:
+    prober: http
+    timeout: 8s
+    http:
+      preferred_ip_protocol: ip4
+      follow_redirects: true
+      valid_status_codes: [200, 201, 202, 204, 301, 302, 303, 307, 308, 401, 403]
+
+  # Same, through Traefik, requiring valid TLS (exposes probe_ssl_earliest_cert_expiry).
+  http_2xx_tls:
+    prober: http
+    timeout: 8s
+    http:
+      preferred_ip_protocol: ip4
+      follow_redirects: true
+      fail_if_not_ssl: true
+      valid_status_codes: [200, 201, 202, 204, 301, 302, 303, 307, 308, 401, 403]
+
+  icmp:
+    prober: icmp
+    timeout: 5s
+    icmp:
+      preferred_ip_protocol: ip4

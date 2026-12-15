@@ -1,0 +1,46 @@
+groups:
+  - name: availability
+    rules:
+      - alert: ServiceDown
+        expr: probe_success{job="http-services"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Service {{ $labels.service }} is DOWN"
+          description: "{{ $labels.service }} on {{ $labels.host }} ({{ $labels.instance }}) has failed its HTTP probe for 5m."
+
+      - alert: TraefikRouteDown
+        expr: probe_success{job="https-traefik"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "HTTPS route for {{ $labels.service }} is DOWN"
+          description: "{{ $labels.instance }} failed its TLS probe for 5m (Traefik, WAF plugin, backend or cert)."
+
+      - alert: BoardDown
+        expr: probe_success{job="icmp"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Board {{ $labels.board }} is UNREACHABLE"
+          description: "{{ $labels.board }} ({{ $labels.instance }}) has not answered ICMP for 5m."
+
+  - name: certificates
+    rules:
+      - alert: CertExpiringSoon
+        expr: (probe_ssl_earliest_cert_expiry - time()) < 14 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "TLS cert for {{ $labels.service }} expires in < 14 days"
+          description: "{{ $labels.instance }}: ACME renewal may be failing."
+
+  - name: monitoring-self
+    rules:
+      - alert: BlackboxDown
+        expr: up{job="blackbox"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "blackbox_exporter is down"
+          description: "Prometheus can't reach the prober — every probe result is blind."

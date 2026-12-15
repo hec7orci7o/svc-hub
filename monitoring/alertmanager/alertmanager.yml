@@ -1,0 +1,20 @@
+# Template: __CHAT_ID__ is substituted and the bot token is written to /tmp/bot_token at container
+# start (see docker-compose.yml). Alertmanager renders the real config to tmpfs; this file has no secrets.
+route:
+  receiver: telegram
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h   # re-notify a still-firing alert at most every 4h
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /tmp/bot_token
+        chat_id: __CHAT_ID__
+        parse_mode: HTML
+        send_resolved: true
+        message: |
+          {{ range .Alerts }}<b>{{ .Status | toUpper }}</b> — {{ .Annotations.summary }}
+          {{ .Annotations.description }}
+          {{ end }}

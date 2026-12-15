@@ -1,0 +1,59 @@
+# Simple uptime monitoring + Telegram alerts (no Grafana/Loki/Alloy — that was removed 2026-12-15).
+# All on hermes, host networking bound to 127.0.0.1: blackbox probes every backend directly as
+# source 10.0.10.1 (the address each board's DOCKER-USER allows), so no ports/routes/firewall needed.
+#   Prometheus (scrape + rules) -> Alertmanager -> Telegram.
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    network_mode: host
+    user: "0:0"   # owns the named volume; data dir only
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.listen-address=127.0.0.1:9090
+      - --web.enable-lifecycle
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.0
+    restart: unless-stopped
+    network_mode: host
+    env_file: ./.env   # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID from Infisical /monitoring
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+      - alertmanager_data:/alertmanager
+    # Alertmanager does not expand ${VARS} and the repo is public: write the token to a file
+    # (bot_token_file) and sed the chat_id into the config at start, both into tmpfs, then exec.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        : "$${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN in Infisical /monitoring}"
+        : "$${TELEGRAM_CHAT_ID:?set TELEGRAM_CHAT_ID in Infisical /monitoring}"
+        printf '%s' "$$TELEGRAM_BOT_TOKEN" > /tmp/bot_token
+        sed "s/__CHAT_ID__/$$TELEGRAM_CHAT_ID/" /etc/alertmanager/alertmanager.yml > /tmp/alertmanager.yml
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager --web.listen-address=127.0.0.1:9093
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.26.0
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./blackbox:/etc/blackbox_exporter:ro
+    command:
+      - --config.file=/etc/blackbox_exporter/blackbox.yml
+      - --web.listen-address=127.0.0.1:9115
+    cap_add:
+      - NET_RAW   # ICMP board probes
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+volumes:
+  prometheus_data:
+  alertmanager_data:
