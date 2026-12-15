@@ -2,7 +2,7 @@ groups:
   - name: availability
     rules:
       - alert: ServiceDown
-        expr: probe_success{job="http-services"} == 0
+        expr: probe_success{job=~"http-services|minecraft"} == 0
         for: 5m
         labels: { severity: critical }
         annotations:

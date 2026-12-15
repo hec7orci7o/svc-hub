@@ -24,3 +24,10 @@ modules:
     timeout: 5s
     icmp:
       preferred_ip_protocol: ip4
+
+  # TCP port open (Minecraft has no HTTP; this is the port friends connect to).
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4

@@ -28,8 +28,9 @@ scrape_configs:
       - { targets: ['http://10.0.10.56:5678/healthz'],   labels: { service: n8n,        host: zeus } }
       - { targets: ['http://10.0.10.56:3000'],           labels: { service: Trek,       host: zeus } }
       - { targets: ['http://10.0.10.56:8080'],           labels: { service: OpenGym,    host: zeus } }
-      - { targets: ['http://10.0.10.56:4310/'],          labels: { service: Nod,        host: zeus } }
       - { targets: ['http://10.0.10.58:8080'],           labels: { service: BloodHound, host: atlas } }
+      # Nod (http://10.0.10.56:4310/) left out on purpose: it's been stopped since ~2026-12-08.
+      # Add it back once it's meant to run, or it would alert ServiceDown from day one.
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -46,6 +47,20 @@ scrape_configs:
     static_configs:
       - { targets: ['https://home.hectortoral.com'],      labels: { service: Homepage,  host: hermes } }
       - { targets: ['https://sysreptor.hectortoral.com'], labels: { service: SysReptor, host: atlas } }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  # Minecraft: TCP port open (no HTTP). The one service outsiders connect to.
+  - job_name: minecraft
+    metrics_path: /probe
+    params: { module: [tcp_connect] }
+    static_configs:
+      - { targets: ['10.0.10.54:25565'], labels: { service: Minecraft, host: ares } }
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
