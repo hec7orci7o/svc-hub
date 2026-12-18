@@ -2,7 +2,7 @@
 # No published port: Traefik reaches it over its own network (route "home", LAN-only).
 services:
   homepage:
-    image: ghcr.io/gethomepage/homepage:v2.9.1
+    image: ghcr.io/gethomepage/homepage:v2.10.0
     restart: unless-stopped
     environment:
       HOMEPAGE_ALLOWED_HOSTS: home.hectortoral.com

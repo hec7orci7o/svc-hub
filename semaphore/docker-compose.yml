@@ -6,7 +6,7 @@
 # The private key and known_hosts live in /root/ansible on hermes (backup: Infisical /ansible-key).
 services:
   semaphore:
-    image: semaphoreui/semaphore:v2.20.24
+    image: semaphoreui/semaphore:v2.20.26
     restart: unless-stopped
     env_file: ./.env
     environment:

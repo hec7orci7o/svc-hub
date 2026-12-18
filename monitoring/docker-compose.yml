@@ -4,7 +4,7 @@
 #   Prometheus (scrape + rules) -> Alertmanager -> Telegram.
 services:
   prometheus:
-    image: prom/prometheus:v3.1.0
+    image: prom/prometheus:v3.17.0
     restart: unless-stopped
     network_mode: host
     user: "0:0"   # owns the named volume; data dir only
@@ -20,7 +20,7 @@ services:
     logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
 
   alertmanager:
-    image: prom/alertmanager:v0.28.0
+    image: prom/alertmanager:v0.35.1
     restart: unless-stopped
     network_mode: host
     env_file: ./.env   # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID from Infisical /monitoring
@@ -42,7 +42,7 @@ services:
     logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
 
   blackbox:
-    image: prom/blackbox-exporter:v0.26.0
+    image: prom/blackbox-exporter:v0.30.0
     restart: unless-stopped
     network_mode: host
     volumes:
